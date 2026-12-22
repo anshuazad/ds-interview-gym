@@ -127,3 +127,4 @@ body{min-height:100%}
 }
 @media(max-width:600px){.ptable td.t,.ptable th.t{display:none}.bt,#tolist,#clock{display:none!important}body.inws #prog{display:none}nav.top{padding:6px 8px;gap:4px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.refs{font-size:13.5px}.refs a{color:var(--acc);text-underline-offset:2px}

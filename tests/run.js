@@ -25,6 +25,8 @@ for (const q of Q) {
   else if (q.type === 'num') ok(Number.isFinite(q.ans) && q.tol > 0 && q.sol, `${at} num needs ans, tol > 0 and sol`);
   else if (q.type === 'open') ok(q.points?.length >= 3, `${at} open needs at least 3 points`);
   else ok(false, `${at} unknown type ${q.type}`);
+  if (q.refs !== undefined) ok(Array.isArray(q.refs) && q.refs.every(r => Array.isArray(r) && r.length === 2 && r[0] && /^https:\/\/\S+$/.test(r[1])),
+    `${at} refs must be [title, https URL] pairs`);
 }
 
 // ---------- SQL reference solutions run and return rows ----------

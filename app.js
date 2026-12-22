@@ -279,6 +279,11 @@ const ED = {
   refresh: () => { if (cm) setTimeout(() => cm.refresh(), 0); }
 };
 const isCode = q => q.type === 'sql' || q.type === 'py';
+// Sources a reader can check the model answer against: q.refs is [[title, https URL], ...].
+const refsHtml = q => {
+  const refs = (q.refs || []).filter(r => /^https:\/\//.test(r[1] || ''));
+  return refs.length ? '<h3>Further reading</h3><ul class="refs">' + refs.map(([t, u]) => `<li><a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(t)}</a></li>`).join('') + '</ul>' : '';
+};
 // The tables a SQL problem's reference query reads; all of them if it names none we know.
 const usedTables = q => { const u = TABLES.filter(t => new RegExp('\\b' + t[0] + '\\b', 'i').test(q.sol || '')); return u.length ? u : TABLES; };
 function value() {
@@ -324,7 +329,8 @@ function renderLeft() {
     } else if (q.type === 'sql') h = `<h3>Solution</h3><pre class="code">${esc(q.sol)}</pre>${q.note ? '<p>' + inl(q.note) + '</p>' : ''}`;
     else if (q.type === 'py') h = `<h3>Solution</h3><pre class="code">${esc(q.sol)}</pre>`;
     else if (q.type === 'num') h = `<h3>Solution</h3>${md(q.sol)}`;
-    else h = '<h3>Key points a strong answer covers</h3><ul>' + (q.points || []).map(p => '<li>' + inl(p) + '</li>').join('') + '</ul><button class="btn" type="button" data-act="mark">Mark as solved</button>';
+    else h = '<h3>Key points a strong answer covers</h3><ul>' + (q.points || []).map(p => '<li>' + inl(p) + '</li>').join('') + '</ul>' + refsHtml(q) + '<button class="btn" type="button" data-act="mark">Mark as solved</button>';
+    if (q.type !== 'open' && (revealed.has(q.id) || s === 'solved')) h += refsHtml(q);
   }
   $('lp').innerHTML = h;
 }
