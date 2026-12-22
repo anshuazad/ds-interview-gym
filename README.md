@@ -4,12 +4,12 @@ A free practice site for data science interviews, laid out like a coding-practic
 
 **Live:** https://anshuazad.github.io/ds-interview-gym/
 
-It has 51 problems across six topics:
+It has 154 problems across six topics:
 
 - **SQL**: queries run against a small sample database, in your browser.
 - **Python and pandas**: functions are checked against test cases. Python runs in your browser with [Pyodide](https://pyodide.org), which downloads about 10 MB the first time.
 - **Probability and stats**: numeric answers are checked automatically. Fractions, percentages and rounded answers are accepted.
-- **Experiments, product sense and machine learning**: open questions that you compare with the key points a strong answer covers.
+- **Experiments & causal inference, product sense and machine learning**: mostly open questions that you compare with the key points a strong answer covers.
 
 Your answers and progress are saved in your browser and aren't sent anywhere.
 

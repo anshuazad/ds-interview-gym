@@ -279,6 +279,8 @@ const ED = {
   refresh: () => { if (cm) setTimeout(() => cm.refresh(), 0); }
 };
 const isCode = q => q.type === 'sql' || q.type === 'py';
+// The tables a SQL problem's reference query reads; all of them if it names none we know.
+const usedTables = q => { const u = TABLES.filter(t => new RegExp('\\b' + t[0] + '\\b', 'i').test(q.sol || '')); return u.length ? u : TABLES; };
 function value() {
   if (!cur) return '';
   if (isCode(cur)) return ED.get();
@@ -308,7 +310,7 @@ function renderLeft() {
   let h = '';
   if (ltab === 'desc') {
     h = `<h1 class="qt">${num(q)}. ${esc(q.title)}</h1><div class="pills"><span class="pill ${DC[q.diff] || ''}">${esc(q.diff)}</span><span class="pill">${esc(TNAME[q.topic])}</span>${s ? `<span class="pill ${s === 'solved' ? 'ok' : 'tried'}">${label(q.id)}</span>` : ''}${q.gen ? '<span class="pill">Written by Claude</span>' : ''}</div><div class="prompt">${md(q.prompt)}</div>`;
-    if (q.type === 'sql') h += '<h3>Tables</h3>' + TABLES.map(t => `<p><code>${t[0]}</code> <span class="muted">${esc(t[2])}</span></p><div class="scroll"><table class="mini"><tr><th>Column</th><th>Type</th></tr>${(COLS[t[0]] || []).map(c => `<tr><td>${esc(c[0])}</td><td>${esc(c[1] || '')}</td></tr>`).join('')}</table></div>`).join('') + '<p class="muted">Preview the rows from the Tables tab in the console.</p>';
+    if (q.type === 'sql') h += '<h3>Tables</h3>' + usedTables(q).map(t => `<p><code>${t[0]}</code> <span class="muted">${esc(t[2])}</span></p><div class="scroll"><table class="mini"><tr><th>Column</th><th>Type</th></tr>${(COLS[t[0]] || []).map(c => `<tr><td>${esc(c[0])}</td><td>${esc(c[1] || '')}</td></tr>`).join('')}</table></div>`).join('') + '<p class="muted">Preview the rows from the Tables tab in the console.</p>';
     if (q.type === 'py') {
       const ex = q.tests.filter(t => t.call).slice(0, 2);
       if (ex.length) h += ex.map((t, i) => `<h3>Example ${i + 1}</h3><pre class="ex">Input: ${esc(t.call)}\nOutput: ${esc(t.exp)}</pre>`).join('');
@@ -357,7 +359,7 @@ function renderConsole() {
   $('ctabs').innerHTML = tabs.map(([k, n]) => `<button class="tab" type="button" role="tab" data-ct="${k}" aria-selected="${k === ctab}">${n}</button>`).join('') +
     '<span class="sp"></span><button class="btn ghost icon" type="button" id="cmin" aria-label="Collapse or expand the console"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>';
   let h = '';
-  if (ctab === 'tables') h = '<div class="row">' + TABLES.map(t => `<button class="btn" type="button" data-act="peek" data-tb="${t[0]}">${t[0]}</button>`).join('') + '</div><div id="peek"><p class="muted" style="margin-top:10px">Pick a table to see its first rows.</p></div>';
+  if (ctab === 'tables') h = '<div class="row">' + usedTables(q).map(t => `<button class="btn" type="button" data-act="peek" data-tb="${t[0]}">${t[0]}</button>`).join('') + '</div><div id="peek"><p class="muted" style="margin-top:10px">Pick a table to see its first rows.</p></div>';
   else if (ctab === 'cases') h = '<ul class="cases">' + q.tests.map((t, i) => `<li><b>Case ${i + 1}</b><br>${t.call ? `<code>${esc(t.call)}</code><br><span class="muted">Expected: <code>${esc(t.exp)}</code></span>` : esc(t.name || 'Hidden check')}</li>`).join('') + '</ul><p class="muted" style="margin-top:10px">Run uses the first two cases; Submit uses them all.</p>';
   else h = results[q.id] || defaultResult(q);
   $('con').innerHTML = h;
