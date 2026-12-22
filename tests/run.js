@@ -1,6 +1,7 @@
 // Checks the question bank and the answer checkers. Run from the repo root:
 //   node tests/run.js
 // Needs Node 18+, the sqlite3 command and python3 (pandas questions are skipped without pandas).
+// When the CI environment variable is set, as on GitHub Actions, a skipped check counts as a failure.
 // No packages to install. Exits with status 1 if anything fails.
 const { spawnSync } = require('child_process');
 const { SEED, TNAME, Q } = require('../questions.js');
@@ -9,6 +10,7 @@ const { compare, PYH, parseNum, isCorrect } = require('../check.js');
 let failed = 0, passed = 0;
 const ok = (cond, what) => { if (cond) passed++; else { failed++; console.log('FAIL  ' + what); } };
 const has = cmd => spawnSync(cmd, ['--version']).status === 0;
+const skip = what => { if (process.env.CI) ok(false, what + ' (checks may not be skipped in CI)'); else console.log('skip  ' + what); };
 
 // ---------- question data ----------
 const ids = new Set();
@@ -32,13 +34,13 @@ if (has('sqlite3')) {
     const rows = r.status === 0 && !r.stderr && r.stdout.trim() ? JSON.parse(r.stdout) : [];
     ok(rows.length > 0, `${q.id}: reference query ${r.stderr ? 'failed: ' + r.stderr.trim() : 'returned no rows'}`);
   }
-} else console.log('skip  SQL solutions (no sqlite3 command)');
+} else skip('SQL solutions: no sqlite3 command');
 
 // ---------- Python reference solutions pass their own tests ----------
 const pandasOk = has('python3') && spawnSync('python3', ['-c', 'import pandas']).status === 0;
 if (has('python3')) {
   for (const q of Q.filter(q => q.type === 'py')) {
-    if (q.pandas && !pandasOk) { console.log(`skip  ${q.id} (pandas not installed)`); continue; }
+    if (q.pandas && !pandasOk) { skip(`${q.id}: pandas not installed`); continue; }
     const prog = `USER_CODE = ${JSON.stringify(q.sol)}\nTESTS_JSON = ${JSON.stringify(JSON.stringify(q.tests))}\n` +
       `SETUP = ${JSON.stringify(q.pandas ? 'import pandas as pd\nimport numpy as np' : '')}\n` +
       PYH.replace(/json\.dumps\((.*)\)\s*$/, 'print(json.dumps($1))');
@@ -47,7 +49,7 @@ if (has('python3')) {
     try { out = JSON.parse(r.stdout); } catch (e) {}
     ok(out && !out.err && out.res.every(t => t[1]), `${q.id}: reference solution fails: ${out ? out.err || JSON.stringify(out.res.filter(t => !t[1])) : r.stderr.trim()}`);
   }
-} else console.log('skip  Python solutions (no python3)');
+} else skip('Python solutions: no python3');
 
 // ---------- numeric answer checker ----------
 const correct = (ans, tol, typed) => { const p = parseNum(typed); return Number.isFinite(p.x) && isCorrect({ ans, tol }, p); };
