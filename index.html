@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DS interview gym</title>
+<meta name="claude:search" content="A free practice app for data science interviews. Write and run SQL against a sample database, solve Python and pandas problems against tests, answer probability questions that are checked automatically, and get feedback on open-ended product, experiment and machine learning answers. A sidebar lists questions by topic with progress, beside an editor and results panel, like a coding interview prep site.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&family=Overpass+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbfbf2,#0d1c24);--sea:light-dark(#bfe3ee,#12303c);--sea2:light-dark(#d9eff5,#183d4b);--ink:light-dark(#13242e,#e3ede8);--mute:light-dark(#4d6069,#9db2b9);--brown:light-dark(#a8551b,#e39a5f);--mag:light-dark(#d6127e,#ff5cad);--card:light-dark(#ffffff,#10252f);--code:light-dark(#f4f6ef,#09171d);--line:light-dark(rgb(19 36 46/.16),rgb(227 237 232/.16));--ok:light-dark(#0b7a48,#5fd39a);--bad:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Overpass,system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+code,pre,textarea.ed{font-family:"Overpass Mono",ui-monospace,Menlo,monospace}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
+:focus-visible{outline:3px solid var(--mag);outline-offset:2px}
+header{position:relative;overflow:hidden;display:flex;flex-wrap:wrap;gap:20px 48px;align-items:end;justify-content:space-between;padding:28px max(4vw,16px) 22px;border-bottom:1px solid var(--line)}
+header svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;color:var(--brown);opacity:.28}
+header>div{position:relative}
+h1{font-weight:800;font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0}
+.sub{margin:8px 0 0;color:var(--mute);max-width:58ch}
+.score{display:grid;gap:8px;width:min(100%,400px)}
+.big{color:var(--mute)}.big b{font-weight:800;font-size:44px;line-height:1;color:var(--ink)}
+.bars{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:5px 10px;align-items:center;font-size:13px}
+.track{height:8px;background:var(--sea);border-radius:4px;overflow:hidden}.track i{display:block;height:100%;background:var(--mag);border-radius:4px}
+.app{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr)}
+aside{background:var(--sea);padding:18px 16px 24px;display:flex;flex-direction:column;gap:12px}
+.topics{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--sea2);border-radius:999px;padding:6px 12px;min-height:40px;cursor:pointer;font-size:14px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row>input{flex:1 1 140px}
+input,select,textarea{font-size:16px;border:1px solid var(--line);border-radius:8px;background:var(--card);padding:9px 11px;min-height:44px}
+#list{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+#list button{all:unset;box-sizing:border-box;display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;padding:9px 10px;border-radius:8px;cursor:pointer;min-height:44px;line-height:1.3}
+#list button:hover{background:var(--sea2)}
+#list button[aria-current=true]{background:var(--card)}
+#list button:focus-visible{outline:3px solid var(--mag)}
+.dot{width:12px;height:12px;border-radius:50%;border:2px solid var(--mute)}
+.dot.tried{border-color:var(--brown);background:linear-gradient(90deg,var(--brown) 50%,transparent 50%)}
+.dot.solved{border-color:var(--mag);background:var(--mag)}
+.d{font-size:13px;color:var(--mute)}.d.Medium{color:var(--brown)}.d.Hard{color:var(--mag)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:600;font-size:15px}
+.btn.primary{background:var(--mag);border-color:var(--mag);color:#fff}
+.btn:disabled{opacity:.55;cursor:progress}
+.aion{display:none!important}body.ai .aion{display:flex!important}body.ai .btn.aion{display:inline-flex!important}
+main{padding:24px max(4vw,16px) 40px;display:flex;flex-direction:column;gap:16px;max-width:1040px}
+.meta{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:14px;color:var(--mute)}
+.clock{margin-left:auto;font-family:"Overpass Mono",monospace}
+h2{font-weight:800;font-size:clamp(26px,3.4vw,36px);line-height:1.1;margin:0}
+.prompt{max-width:72ch}.prompt p{margin:0 0 10px}.prompt ul{margin:0 0 10px;padding-left:22px}
+.prompt code,.panel code{background:var(--sea2);padding:1px 5px;border-radius:4px;font-size:.92em}
+details.schema{border:1px solid var(--line);border-radius:10px;background:var(--card)}
+details.schema summary{cursor:pointer;padding:10px 14px;font-weight:600;min-height:44px}
+.tables{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:12px;padding:0 14px 14px}
+.tables div{border-left:3px solid var(--brown);padding:2px 0 2px 10px;font-size:14px}
+.tables b{font-family:"Overpass Mono",monospace}
+.tables button{all:unset;color:var(--mag);cursor:pointer;font-size:13px;padding:6px 0;display:block}
+.tables button:focus-visible{outline:2px solid var(--mag)}
+textarea.ed{width:100%;min-height:230px;background:var(--code);font-size:15px;line-height:1.5;tab-size:4;resize:vertical;padding:14px}
+textarea.prose{font-family:inherit;font-size:16px;min-height:220px}
+.actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.kbd{font-size:13px;color:var(--mute)}
+#out:empty,#more:empty{display:none}
+#out,#more{display:grid;gap:12px}
+.panel{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:14px 16px}
+.panel>:first-child{margin-top:0}.panel>:last-child{margin-bottom:0}
+.panel h3{font-size:15px;margin:0 0 6px;color:var(--mute);font-weight:600}
+.verdict{font-weight:800;font-size:19px;margin:0 0 6px}
+.ok{color:var(--ok)}.bad{color:var(--bad)}
+table{border-collapse:collapse;font-size:14px}
+th,td{border-bottom:1px solid var(--line);padding:6px 12px 6px 0;text-align:left;white-space:nowrap}
+th{font-weight:600;color:var(--mute)}
+pre.code{background:var(--code);padding:12px;border-radius:8px;margin:6px 0;font-size:14px}
+.tests{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:6px;font-size:14px}
+.tests li{display:grid;grid-template-columns:20px minmax(0,1fr);gap:6px}
+.tests code{background:none;padding:0}
+.pre{white-space:pre-wrap}
+.muted{color:var(--mute);font-size:14px;margin:0}
+footer{padding:18px max(4vw,16px) 28px;color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
+@media(max-width:860px){.app{grid-template-columns:minmax(0,1fr)}#list{max-height:40vh;overflow:auto}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header>
+<svg viewBox="0 0 1200 200" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.2"><path d="M560 210C640 150 700 170 760 120S900 60 980 90 1120 40 1210 60"/><path d="M620 210C690 165 740 180 800 140S920 95 990 120 1120 85 1210 100"/><path d="M690 210C740 185 790 195 840 165S940 135 1000 150 1120 125 1210 140"/><path d="M760 210C800 200 840 205 880 190S960 170 1010 180 1120 165 1210 175"/><path d="M900 -10C930 20 980 30 1030 20S1140 -5 1210 10"/><path d="M960 -10C990 10 1030 15 1070 8S1160 -5 1210 -2"/></g></svg>
+<div><h1>DS interview gym</h1><p class="sub">SQL, Python, probability, experiments, product sense and machine learning questions for data science interviews. Run your code, check your answers and get feedback for free.</p></div>
+<div class="score"><div class="big"><b id="nsolved">0</b> of <span id="ntotal">0</span> solved</div><div class="bars" id="bars"></div></div>
+</header>
+<div class="app">
+<aside>
+<div class="topics" id="topics" role="group" aria-label="Topics"></div>
+<div class="row"><input id="search" type="search" placeholder="Search questions" aria-label="Search questions" autocomplete="off"><select id="filter" aria-label="Show"><option value="all">All</option><option value="todo">To do</option><option value="solved">Solved</option></select></div>
+<ul id="list"></ul>
+<div class="row"><button class="btn" id="random" type="button">Random unsolved</button></div>
+<div class="aion row"><select id="gdiff" aria-label="Difficulty of the new question"><option>Easy</option><option selected>Medium</option><option>Hard</option></select><button class="btn" id="gen" type="button">New question with Claude</button></div>
+<p class="muted" id="genmsg" aria-live="polite"></p>
+</aside>
+<main id="main"><p class="muted">Loading questions…</p></main>
+</div>
+<footer><span id="sync">Progress is saved in this browser.</span> The tables are made-up sample data. SQL runs on SQLite in your browser; Python runs on Pyodide, which downloads about 10 MB the first time.</footer>
+<script>
+{
+const SQLJS = 'https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-asm.js';
+const PYO = 'https://cdn.jsdelivr.net/pyodide/v0.26.4/full/';
+
+const SEED = `CREATE TABLE users(user_id INTEGER PRIMARY KEY, name TEXT, country TEXT, signup_date TEXT, channel TEXT);
+INSERT INTO users VALUES
+(1,'Asha','IN','2024-01-03','organic'),(2,'Ben','US','2024-01-05','paid'),(3,'Chen','CN','2024-01-05','referral'),
+(4,'Dara','US','2024-01-10','organic'),(5,'Eli','UK','2024-01-12','paid'),(6,'Fatima','IN','2024-01-15','organic'),
+(7,'Gus','US','2024-01-20','referral'),(8,'Hana','JP','2024-02-01','paid'),(9,'Ivan','UK','2024-02-03','organic'),
+(10,'Jia','CN','2024-02-07','paid'),(11,'Kofi','US','2024-02-10','organic'),(12,'Lena','UK','2024-02-14','referral');
+CREATE TABLE orders(order_id INTEGER PRIMARY KEY, user_id INTEGER, order_date TEXT, amount REAL, status TEXT);
+INSERT INTO orders VALUES
+(101,1,'2024-01-04',120.00,'completed'),(102,2,'2024-01-06',80.00,'completed'),(103,1,'2024-01-15',45.50,'completed'),
+(104,3,'2024-01-16',200.00,'cancelled'),(105,4,'2024-01-18',60.00,'completed'),(106,2,'2024-01-25',150.00,'completed'),
+(107,5,'2024-01-28',30.00,'completed'),(108,6,'2024-02-02',95.00,'completed'),(109,3,'2024-02-05',210.00,'completed'),
+(110,8,'2024-02-06',75.00,'completed'),(111,1,'2024-02-10',60.00,'cancelled'),(112,7,'2024-02-12',300.00,'completed'),
+(113,9,'2024-02-15',40.00,'completed'),(114,4,'2024-02-18',85.00,'completed'),(115,2,'2024-02-20',20.00,'completed'),
+(116,10,'2024-03-01',130.00,'completed'),(117,6,'2024-03-03',55.00,'completed'),(118,8,'2024-03-05',110.00,'completed'),
+(119,3,'2024-03-08',90.00,'completed'),(120,5,'2024-03-10',65.00,'cancelled'),(121,7,'2024-03-12',45.00,'completed'),
+(122,1,'2024-03-15',70.00,'completed');
+CREATE TABLE logins(user_id INTEGER, login_date TEXT);
+INSERT INTO logins VALUES
+(1,'2024-01-03'),(1,'2024-01-04'),(1,'2024-01-05'),(1,'2024-01-06'),(1,'2024-01-10'),
+(2,'2024-01-05'),(2,'2024-01-06'),(2,'2024-01-08'),(3,'2024-01-05'),(3,'2024-01-09'),
+(4,'2024-01-10'),(4,'2024-01-11'),(4,'2024-01-12'),(5,'2024-01-12'),(5,'2024-01-20'),
+(6,'2024-01-15'),(6,'2024-01-16'),(7,'2024-01-20'),(7,'2024-01-22'),(7,'2024-01-23'),
+(8,'2024-02-01'),(8,'2024-02-02'),(8,'2024-02-03'),(8,'2024-02-04'),(9,'2024-02-03'),
+(10,'2024-02-07'),(10,'2024-02-08'),(11,'2024-02-10'),(11,'2024-02-15'),
+(12,'2024-02-14'),(12,'2024-02-15'),(12,'2024-02-16');
+CREATE TABLE employees(emp_id INTEGER PRIMARY KEY, name TEXT, dept TEXT, salary INTEGER, manager_id INTEGER);
+INSERT INTO employees VALUES
+(1,'Maya','Engineering',185000,NULL),(2,'Noah','Engineering',150000,1),(3,'Omar','Engineering',160000,1),
+(4,'Priya','Engineering',160000,2),(5,'Quinn','Data',170000,1),(6,'Ravi','Data',140000,5),
+(7,'Sara','Data',175000,5),(8,'Tom','Sales',120000,1),(9,'Uma','Sales',95000,8),
+(10,'Vik','Sales',120000,8),(11,'Wen','Data',140000,5);
+CREATE TABLE ab_test(user_id INTEGER, variant TEXT, converted INTEGER);
+INSERT INTO ab_test VALUES
+(1,'control',1),(2,'treatment',1),(3,'control',0),(4,'treatment',1),(5,'control',0),(6,'treatment',0),
+(7,'control',1),(8,'treatment',1),(9,'control',0),(10,'treatment',1),(11,'control',0),(12,'treatment',0);`;
+
+const TABLES = [
+  ['users', 'user_id, name, country, signup_date, channel', '12 users; channel is organic, paid or referral'],
+  ['orders', 'order_id, user_id, order_date, amount, status', '22 orders; status is completed or cancelled'],
+  ['logins', 'user_id, login_date', 'one row per user per day they logged in'],
+  ['employees', 'emp_id, name, dept, salary, manager_id', 'manager_id is NULL for the top manager'],
+  ['ab_test', 'user_id, variant, converted', 'variant is control or treatment; converted is 0 or 1']
+];
+const SCHEMA_TEXT = TABLES.map(t => `${t[0]}(${t[1]}) -- ${t[2]}`).join('\n') + '\nDates are TEXT in YYYY-MM-DD format.';
+
+const TOPICS = [['all', 'All'], ['sql', 'SQL'], ['python', 'Python & pandas'], ['prob', 'Probability & stats'], ['ab', 'Experiments'], ['product', 'Product sense'], ['ml', 'Machine learning']];
+const TNAME = Object.fromEntries(TOPICS);
+
+const Q = [
+// ---------- SQL ----------
+{topic:'sql', type:'sql', id:'sql-revenue-by-country', title:'Revenue by country', diff:'Easy',
+ prompt:'Return the total revenue from **completed** orders for each country.\n\nColumns: `country`, `revenue`. Sort by revenue, highest first.',
+ hint:'Join `orders` to `users` on `user_id`, keep only completed orders, then `GROUP BY country`.', ord:true,
+ note:'Filter out cancelled orders before you aggregate. Summing every order is the classic trap here.',
+ sol:`SELECT u.country, SUM(o.amount) AS revenue
+FROM orders o
+JOIN users u ON u.user_id = o.user_id
+WHERE o.status = 'completed'
+GROUP BY u.country
+ORDER BY revenue DESC;`},
+{topic:'sql', type:'sql', id:'sql-never-ordered', title:'Users who never ordered', diff:'Easy',
+ prompt:'Find users who have never placed an order of any status.\n\nColumns: `user_id`, `name`. Any order.',
+ hint:'A `LEFT JOIN` from users to orders leaves `NULL` order columns for users with no match.', ord:false,
+ note:'`NOT IN` returns nothing if the subquery contains a NULL; `LEFT JOIN … IS NULL` and `NOT EXISTS` are safer.',
+ sol:`SELECT u.user_id, u.name
+FROM users u
+LEFT JOIN orders o ON o.user_id = u.user_id
+WHERE o.order_id IS NULL;`},
+{topic:'sql', type:'sql', id:'sql-paid-more-than-manager', title:'Paid more than their manager', diff:'Easy',
+ prompt:'List employees whose salary is strictly higher than their manager\'s salary.\n\nColumns: `employee` (name), `salary`, `manager` (manager\'s name). Any order.',
+ hint:'Self-join `employees` to itself: one copy for the employee, one for the manager, joined on `manager_id = emp_id`.', ord:false,
+ note:'Self-joins come up constantly for hierarchies. Alias both copies clearly.',
+ sol:`SELECT e.name AS employee, e.salary, m.name AS manager
+FROM employees e
+JOIN employees m ON m.emp_id = e.manager_id
+WHERE e.salary > m.salary;`},
+{topic:'sql', type:'sql', id:'sql-second-highest-salary', title:'Second-highest salary per department', diff:'Medium',
+ prompt:'For each department, return the second-highest **distinct** salary. If two people share the top salary, the second-highest is the next lower value.\n\nColumns: `dept`, `salary`. Any order.',
+ hint:'`DENSE_RANK()` over salaries within each department gives tied salaries the same rank with no gaps.', ord:false,
+ note:'Know the difference: `ROW_NUMBER` breaks ties arbitrarily, `RANK` leaves gaps after ties, `DENSE_RANK` does not.',
+ sol:`SELECT DISTINCT dept, salary
+FROM (
+  SELECT dept, salary,
+         DENSE_RANK() OVER (PARTITION BY dept ORDER BY salary DESC) AS r
+  FROM employees
+)
+WHERE r = 2;`},
+{topic:'sql', type:'sql', id:'sql-top-earners', title:'Top earners in each department', diff:'Medium',
+ prompt:'Return the highest-paid employee in each department. If several people tie for the top salary, return all of them.\n\nColumns: `dept`, `name`, `salary`. Any order.',
+ hint:'Rank salaries within each department and keep rank 1. Pick a ranking function that keeps ties.', ord:false,
+ note:'An alternative is joining to `SELECT dept, MAX(salary) … GROUP BY dept`. Both keep ties.',
+ sol:`SELECT dept, name, salary
+FROM (
+  SELECT dept, name, salary,
+         RANK() OVER (PARTITION BY dept ORDER BY salary DESC) AS r
+  FROM employees
+)
+WHERE r = 1;`},
+{topic:'sql', type:'sql', id:'sql-first-order', title:'Each customer\'s first order', diff:'Medium',
+ prompt:'For each user with at least one **completed** order, return the date and amount of their first completed order.\n\nColumns: `user_id`, `order_date`, `amount`. Any order.',
+ hint:'Number each user\'s completed orders by date with `ROW_NUMBER()` and keep row 1.', ord:false,
+ note:'Filtering `status` inside the subquery matters: filter after ranking and a cancelled first order would hide the real one.',
+ sol:`SELECT user_id, order_date, amount
+FROM (
+  SELECT user_id, order_date, amount,
+         ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY order_date) AS rn
+  FROM orders
+  WHERE status = 'completed'
+)
+WHERE rn = 1;`},
+{topic:'sql', type:'sql', id:'sql-mom-growth', title:'Month-over-month revenue growth', diff:'Medium',
+ prompt:'Compute completed revenue per month and its growth versus the previous month.\n\nColumns: `month` (text like `2024-01`), `revenue`, `growth_pct` (percent, rounded to 1 decimal; NULL for the first month). Sort by month.',
+ hint:'`strftime(\'%Y-%m\', order_date)` gives the month. `LAG(revenue) OVER (ORDER BY month)` gives the previous month.', ord:true,
+ note:'Multiply by `100.0`, not `100`, so integer division can\'t silently round your answer.',
+ sol:`WITH m AS (
+  SELECT strftime('%Y-%m', order_date) AS month, SUM(amount) AS revenue
+  FROM orders
+  WHERE status = 'completed'
+  GROUP BY 1
+)
+SELECT month, revenue,
+       ROUND(100.0 * (revenue - LAG(revenue) OVER (ORDER BY month))
+             / LAG(revenue) OVER (ORDER BY month), 1) AS growth_pct
+FROM m
+ORDER BY month;`},
+{topic:'sql', type:'sql', id:'sql-running-total', title:'Running total of daily revenue', diff:'Medium',
+ prompt:'For February 2024, return each day that had completed orders, that day\'s completed revenue, and the running total for the month so far.\n\nColumns: `order_date`, `revenue`, `running_total`. Sort by date.',
+ hint:'Aggregate to one row per day first, then apply `SUM(revenue) OVER (ORDER BY order_date)`.', ord:true,
+ note:'Aggregate before the window function. A window over raw orders double-counts days with several orders.',
+ sol:`WITH d AS (
+  SELECT order_date, SUM(amount) AS revenue
+  FROM orders
+  WHERE status = 'completed'
+    AND order_date BETWEEN '2024-02-01' AND '2024-02-29'
+  GROUP BY order_date
+)
+SELECT order_date, revenue,
+       SUM(revenue) OVER (ORDER BY order_date) AS running_total
+FROM d
+ORDER BY order_date;`},
+{topic:'sql', type:'sql', id:'sql-ab-conversion', title:'Conversion rate by variant', diff:'Easy',
+ prompt:'From `ab_test`, compute the conversion rate for each variant as a fraction between 0 and 1, rounded to 2 decimals.\n\nColumns: `variant`, `conversion_rate`. Any order.',
+ hint:'`converted` is 0 or 1, so its average is the conversion rate.', ord:false,
+ note:'In an interview, follow up with sample size: with 6 users per arm, this difference tells you almost nothing.',
+ sol:`SELECT variant, ROUND(AVG(converted), 2) AS conversion_rate
+FROM ab_test
+GROUP BY variant;`},
+{topic:'sql', type:'sql', id:'sql-top-spenders', title:'Top 2 spenders per country', diff:'Hard',
+ prompt:'For each country, find the two users with the highest total spend on completed orders (fewer if a country has fewer buyers).\n\nColumns: `country`, `name`, `total`. Any order.',
+ hint:'Compute each user\'s total in a CTE, then rank users within each country and keep ranks 1 and 2.', ord:false,
+ note:'"Top N per group" is one of the most common SQL screen questions. Say how you would handle ties.',
+ sol:`WITH t AS (
+  SELECT u.country, u.name, SUM(o.amount) AS total
+  FROM orders o
+  JOIN users u ON u.user_id = o.user_id
+  WHERE o.status = 'completed'
+  GROUP BY u.user_id
+), r AS (
+  SELECT *, ROW_NUMBER() OVER (PARTITION BY country ORDER BY total DESC) AS rn
+  FROM t
+)
+SELECT country, name, total FROM r WHERE rn <= 2;`},
+{topic:'sql', type:'sql', id:'sql-aov-by-channel', title:'Average order value by channel', diff:'Medium',
+ prompt:'For each acquisition channel, compute the average value of completed orders, rounded to 2 decimals. Only include channels with at least 5 completed orders.\n\nColumns: `channel`, `aov`. Any order.',
+ hint:'Filter rows with `WHERE`, filter groups with `HAVING COUNT(*) >= 5`.', ord:false,
+ note:'`WHERE` filters rows before grouping, `HAVING` filters groups after. Interviewers often ask exactly that.',
+ sol:`SELECT u.channel, ROUND(AVG(o.amount), 2) AS aov
+FROM orders o
+JOIN users u ON u.user_id = o.user_id
+WHERE o.status = 'completed'
+GROUP BY u.channel
+HAVING COUNT(*) >= 5;`},
+{topic:'sql', type:'sql', id:'sql-day1-retention', title:'Day-1 retention', diff:'Hard',
+ prompt:'Day-1 retention is the share of all users who logged in on the day after they signed up.\n\nReturn one column, `day1_retention_pct`: a percentage rounded to 2 decimals (for example `41.67`).',
+ hint:'`date(signup_date, \'+1 day\')` gives the next day. Join logins on that date and count distinct users over all users.', ord:false,
+ note:'Keep the denominator as all signups. Dividing by users who logged in at all inflates retention.',
+ sol:`SELECT ROUND(100.0 * COUNT(DISTINCT l.user_id) / (SELECT COUNT(*) FROM users), 2)
+       AS day1_retention_pct
+FROM users u
+JOIN logins l
+  ON l.user_id = u.user_id
+ AND l.login_date = date(u.signup_date, '+1 day');`},
+{topic:'sql', type:'sql', id:'sql-login-streaks', title:'Three days in a row', diff:'Hard',
+ prompt:'Find users who logged in on at least 3 consecutive days.\n\nColumns: `user_id`. Any order.',
+ hint:'Gaps and islands: within a streak, `julianday(login_date) - ROW_NUMBER()` stays constant. Group by it.', ord:false,
+ note:'The same trick finds streaks, sessions and runs of anything. `LAG`/`LEAD` comparisons also work for fixed lengths.',
+ sol:`WITH g AS (
+  SELECT user_id,
+         julianday(login_date)
+           - ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY login_date) AS grp
+  FROM logins
+)
+SELECT DISTINCT user_id
+FROM g
+GROUP BY user_id, grp
+HAVING COUNT(*) >= 3;`},
+// ---------- Python ----------
+{topic:'python', type:'py', id:'py-moving-average', title:'Moving average', diff:'Easy',
+ prompt:'Write `moving_average(nums, k)` that returns a list with the average of every window of `k` consecutive numbers.\n\nReturn an empty list when `k` is larger than the list. Aim for O(n) time.',
+ hint:'Keep a running window sum: add the new number and subtract the one that left.',
+ starter:`def moving_average(nums, k):
+    # your code here
+    pass
+`,
+ tests:[{call:'moving_average([1, 2, 3, 4, 5], 2)', exp:'[1.5, 2.5, 3.5, 4.5]'},{call:'moving_average([10, 20, 30], 3)', exp:'[20.0]'},{call:'moving_average([1, 2], 3)', exp:'[]'},{call:'moving_average([], 1)', exp:'[]'}],
+ sol:`def moving_average(nums, k):
+    if k <= 0 or k > len(nums):
+        return []
+    s = sum(nums[:k])
+    out = [s / k]
+    for i in range(k, len(nums)):
+        s += nums[i] - nums[i - k]
+        out.append(s / k)
+    return out
+`},
+{topic:'python', type:'py', id:'py-precision-recall', title:'Precision and recall', diff:'Easy',
+ prompt:'Write `precision_recall(y_true, y_pred)` for binary labels (0 or 1). Return a tuple `(precision, recall)`.\n\nIf a denominator is zero, return `0.0` for that value.',
+ hint:'Count true positives, false positives and false negatives in one pass with `zip`.',
+ starter:`def precision_recall(y_true, y_pred):
+    # your code here
+    pass
+`,
+ tests:[{call:'precision_recall([1, 0, 1, 1, 0], [1, 1, 0, 1, 0])', exp:'(2/3, 2/3)'},{call:'precision_recall([1, 1, 0], [0, 0, 0])', exp:'(0.0, 0.0)'},{call:'precision_recall([0, 1], [1, 1])', exp:'(0.5, 1.0)'}],
+ sol:`def precision_recall(y_true, y_pred):
+    tp = sum(1 for t, p in zip(y_true, y_pred) if t == 1 and p == 1)
+    fp = sum(1 for t, p in zip(y_true, y_pred) if t == 0 and p == 1)
+    fn = sum(1 for t, p in zip(y_true, y_pred) if t == 1 and p == 0)
+    precision = tp / (tp + fp) if tp + fp else 0.0
+    recall = tp / (tp + fn) if tp + fn else 0.0
+    return (precision, recall)
+`},
+{topic:'python', type:'py', id:'py-top-k-words', title:'Most frequent words', diff:'Easy',
+ prompt:'Write `top_k_words(text, k)` that returns the `k` most common words as a list of `(word, count)` tuples.\n\nLowercase the text and treat any run of letters a–z as a word. Break ties alphabetically.',
+ hint:'`re.findall` plus `collections.Counter`, then sort by `(-count, word)`.',
+ starter:`import re
+from collections import Counter
+
+def top_k_words(text, k):
+    # your code here
+    pass
+`,
+ tests:[{call:'top_k_words("The cat and the hat. The END!", 2)', exp:'[("the", 3), ("and", 1)]'},{call:'top_k_words("b a b a c", 3)', exp:'[("a", 2), ("b", 2), ("c", 1)]'},{call:'top_k_words("", 3)', exp:'[]'}],
+ sol:`import re
+from collections import Counter
+
+def top_k_words(text, k):
+    words = re.findall(r"[a-z]+", text.lower())
+    counts = Counter(words)
+    return sorted(counts.items(), key=lambda x: (-x[1], x[0]))[:k]
+`},
+{topic:'python', type:'py', id:'py-nearest-centroid', title:'Assign points to clusters', diff:'Medium',
+ prompt:'Write `assign_clusters(points, centroids)`, the assignment step of k-means. Return a list with, for each point, the index of the nearest centroid by Euclidean distance.\n\nPoints and centroids are tuples of the same dimension. On a tie, use the lowest index.',
+ hint:'For each point, take `min` over centroid indices with the squared distance as the key. No square root needed.',
+ starter:`def assign_clusters(points, centroids):
+    # your code here
+    pass
+`,
+ tests:[{call:'assign_clusters([(0, 0), (10, 10), (1, 2)], [(0, 0), (9, 9)])', exp:'[0, 1, 0]'},{call:'assign_clusters([(5, 5)], [(0, 0), (5, 5), (5, 5)])', exp:'[1]'},{call:'assign_clusters([(1, 1, 1)], [(0, 0, 0), (2, 2, 2.1)])', exp:'[0]'}],
+ sol:`def assign_clusters(points, centroids):
+    def d2(p, c):
+        return sum((a - b) ** 2 for a, b in zip(p, c))
+    return [min(range(len(centroids)), key=lambda j: d2(p, centroids[j])) for p in points]
+`},
+{topic:'python', type:'py', id:'py-roc-auc', title:'ROC AUC from scratch', diff:'Medium',
+ prompt:'Write `roc_auc(y_true, scores)` that returns the area under the ROC curve without any libraries.\n\nUse the ranking definition: the probability that a random positive gets a higher score than a random negative, counting ties as one half. Assume at least one positive and one negative.',
+ hint:'Compare every (positive, negative) pair: 1 if the positive scores higher, 0.5 on a tie. Divide by the number of pairs.',
+ starter:`def roc_auc(y_true, scores):
+    # your code here
+    pass
+`,
+ tests:[{call:'roc_auc([0, 0, 1, 1], [0.1, 0.4, 0.35, 0.8])', exp:'0.75'},{call:'roc_auc([1, 0], [0.9, 0.1])', exp:'1.0'},{call:'roc_auc([1, 0], [0.5, 0.5])', exp:'0.5'},{call:'roc_auc([0, 1, 0, 1], [0.9, 0.1, 0.8, 0.2])', exp:'0.0'}],
+ sol:`def roc_auc(y_true, scores):
+    pos = [s for y, s in zip(y_true, scores) if y == 1]
+    neg = [s for y, s in zip(y_true, scores) if y == 0]
+    wins = sum(1.0 if p > n else 0.5 if p == n else 0.0 for p in pos for n in neg)
+    return wins / (len(pos) * len(neg))
+`},
+{topic:'python', type:'py', id:'py-pandas-mau', title:'Monthly active users in pandas', diff:'Medium', pandas:true,
+ prompt:'`df` has columns `user_id` and `date` (text, `YYYY-MM-DD`). Write `monthly_active(df)` that returns a DataFrame with columns `month` (text like `2024-01`) and `mau` (number of distinct users that month), sorted by month, with a plain 0..n index.',
+ hint:'Slice the month with `df["date"].str[:7]`, then `groupby(...)["user_id"].nunique()` and `reset_index(name="mau")`.',
+ starter:`import pandas as pd
+
+def monthly_active(df):
+    # your code here
+    pass
+`,
+ tests:[{name:'Two months of logins', code:"_df = pd.DataFrame({'user_id':[1,1,2,3,2,1],'date':['2024-01-03','2024-01-20','2024-01-05','2024-02-01','2024-02-11','2024-02-28']})\n_r = monthly_active(_df)\nassert list(_r.columns) == ['month','mau'], f'columns are {list(_r.columns)}'\nassert _r['month'].tolist() == ['2024-01','2024-02'], f\"months are {_r['month'].tolist()}\"\nassert [int(x) for x in _r['mau']] == [2,3], f\"mau is {_r['mau'].tolist()}\"\nassert list(_r.index) == [0,1], 'reset the index'"},
+        {name:'Months come back sorted', code:"_df = pd.DataFrame({'user_id':[5,6],'date':['2024-03-09','2024-01-02']})\n_r = monthly_active(_df)\nassert _r['month'].tolist() == ['2024-01','2024-03'], f\"months are {_r['month'].tolist()}\""}],
+ sol:`import pandas as pd
+
+def monthly_active(df):
+    m = df.assign(month=df["date"].str[:7])
+    return (m.groupby("month")["user_id"].nunique()
+             .reset_index(name="mau")
+             .sort_values("month")
+             .reset_index(drop=True))
+`},
+{topic:'python', type:'py', id:'py-pandas-fill', title:'Fill missing values by group', diff:'Medium', pandas:true,
+ prompt:'`df` has columns `city` and `temp`, and some `temp` values are missing. Write `fill_by_group(df)` that returns a new DataFrame where each missing `temp` is replaced by the mean `temp` of its city.\n\nDo not modify the input DataFrame.',
+ hint:'`df.groupby("city")["temp"].transform("mean")` returns a Series aligned to the original rows.',
+ starter:`import pandas as pd
+import numpy as np
+
+def fill_by_group(df):
+    # your code here
+    pass
+`,
+ tests:[{name:'Fills with the city mean', code:"_d = pd.DataFrame({'city':['A','A','B','B','A'],'temp':[10.0,np.nan,20.0,np.nan,14.0]})\n_o = fill_by_group(_d)\nassert _o['temp'].tolist() == [10.0,12.0,20.0,20.0,14.0], f\"temp is {_o['temp'].tolist()}\""},
+        {name:'Leaves the input unchanged', code:"_d = pd.DataFrame({'city':['A','A','B','B','A'],'temp':[10.0,np.nan,20.0,np.nan,14.0]})\nfill_by_group(_d)\nassert _d['temp'].isna().sum() == 2, 'the input DataFrame was modified'"}],
+ sol:`import pandas as pd
+import numpy as np
+
+def fill_by_group(df):
+    out = df.copy()
+    out["temp"] = out["temp"].fillna(out.groupby("city")["temp"].transform("mean"))
+    return out
+`},
+// ---------- Probability & stats ----------
+{topic:'prob', type:'num', id:'p-dice-seven', title:'Two dice sum to seven', diff:'Easy',
+ prompt:'You roll two fair six-sided dice. What is the probability that they sum to 7?', ans:1/6, tol:0.002,
+ hint:'Count the outcomes that sum to 7 out of all 36 equally likely outcomes.',
+ sol:'Six of the 36 outcomes sum to 7: (1,6), (2,5), (3,4), (4,3), (5,2), (6,1).\n\n6/36 = **1/6 ≈ 0.1667**.'},
+{topic:'prob', type:'num', id:'p-at-least-one-six', title:'At least one six', diff:'Easy',
+ prompt:'You roll a fair die four times. What is the probability of getting at least one six?', ans:1-(5/6)**4, tol:0.002,
+ hint:'"At least one" is easiest through the complement: no sixes at all.',
+ sol:'P(no six in 4 rolls) = (5/6)^4 ≈ 0.4823.\n\nP(at least one six) = 1 − 0.4823 = **0.5177**.'},
+{topic:'prob', type:'num', id:'p-bayes-test', title:'Positive test, rare disease', diff:'Medium',
+ prompt:'A disease affects 1% of people. A test catches 99% of people who have it, and gives a false positive for 5% of people who don\'t. Someone tests positive. What is the probability they have the disease?', ans:0.0099/0.0594, tol:0.003,
+ hint:'Bayes: P(D | +) = P(+ | D) P(D) / P(+). Work out P(+) across both groups.',
+ sol:'P(+ and sick) = 0.01 × 0.99 = 0.0099.\nP(+ and healthy) = 0.99 × 0.05 = 0.0495.\n\nP(sick | +) = 0.0099 / (0.0099 + 0.0495) = **1/6 ≈ 0.167**. Most positives are false positives because the disease is rare.'},
+{topic:'prob', type:'num', id:'p-wait-for-six', title:'Rolls until the first six', diff:'Easy',
+ prompt:'You roll a fair die until a six appears. What is the expected number of rolls, including the roll that shows the six?', ans:6, tol:0.01,
+ hint:'The number of trials until the first success is geometric.',
+ sol:'For a geometric distribution with success probability p, E[N] = 1/p.\n\np = 1/6, so E[N] = **6**.'},
+{topic:'prob', type:'num', id:'p-birthday', title:'Shared birthday', diff:'Medium',
+ prompt:'There are 23 people in a room. Ignoring leap years and assuming birthdays are uniform over 365 days, what is the probability that at least two share a birthday?', ans:0.5073, tol:0.003,
+ hint:'Compute the probability that all 23 birthdays are different, then take the complement.',
+ sol:'P(all different) = (365/365)(364/365)…(343/365) ≈ 0.4927.\n\nP(at least one shared) = 1 − 0.4927 ≈ **0.507**.'},
+{topic:'prob', type:'num', id:'p-two-heads', title:'Flips until two heads in a row', diff:'Hard',
+ prompt:'You flip a fair coin until you get two heads in a row. What is the expected number of flips?', ans:6, tol:0.01,
+ hint:'Set up states: E0 from scratch, E1 after one head. Write an equation for each.',
+ sol:'E0 = 1 + ½E1 + ½E0 (a tail sends you back to the start).\nE1 = 1 + ½·0 + ½E0 (a head finishes; a tail restarts).\n\nSubstituting: E0 = 1 + ½(1 + ½E0) + ½E0, so ¼E0 = 1.5 and E0 = **6**.'},
+{topic:'prob', type:'num', id:'p-standard-error', title:'Standard error of the mean', diff:'Easy',
+ prompt:'A sample of 400 users has a mean session length of 12 minutes and a standard deviation of 20 minutes. What is the standard error of the mean, in minutes?', ans:1, tol:0.01,
+ hint:'SE = s / √n.',
+ sol:'SE = 20 / √400 = 20 / 20 = **1 minute**. A 95% confidence interval is then about 12 ± 1.96.'},
+{topic:'prob', type:'num', id:'p-coin-z', title:'Is the coin fair?', diff:'Easy',
+ prompt:'A coin lands heads 60 times in 100 flips. Under the hypothesis that it is fair, what is the z-score of this result?', ans:2, tol:0.02,
+ hint:'Under H0 the number of heads has mean np and standard deviation √(np(1−p)).',
+ sol:'Mean = 100 × 0.5 = 50. SD = √(100 × 0.5 × 0.5) = 5.\n\nz = (60 − 50) / 5 = **2.0**, about p ≈ 0.046 two-sided: borderline at the 5% level.'},
+{topic:'prob', type:'num', id:'p-sample-size', title:'Sample size for an A/B test', diff:'Hard',
+ prompt:'Your baseline conversion rate is 10%. You want to detect an increase to 12% with a two-sided test at α = 0.05 and 80% power. Roughly how many users do you need **per group**?', ans:3840, tol:250,
+ hint:'n ≈ (z₁₋α/₂ + z₁₋β)² × [p₁(1−p₁) + p₂(1−p₂)] / (p₂ − p₁)², with z values 1.96 and 0.84.',
+ sol:'(1.96 + 0.84)² ≈ 7.84.\np₁(1−p₁) + p₂(1−p₂) = 0.09 + 0.1056 = 0.1956.\n(p₂ − p₁)² = 0.0004.\n\nn ≈ 7.84 × 0.1956 / 0.0004 ≈ **3,840 per group**. Rule of thumb: halve the effect and you need four times the users.'},
+{topic:'prob', type:'num', id:'p-max-uniform', title:'Expected maximum of two uniforms', diff:'Medium',
+ prompt:'X and Y are independent and uniform on [0, 1]. What is the expected value of max(X, Y)?', ans:2/3, tol:0.003,
+ hint:'P(max ≤ m) = m². Differentiate to get the density, then integrate m × density.',
+ sol:'CDF of the max: F(m) = m², so the density is 2m.\n\nE[max] = ∫₀¹ m · 2m dm = **2/3**. In general the max of n uniforms has mean n/(n+1).'},
+{topic:'prob', type:'num', id:'p-broken-stick', title:'Broken stick triangle', diff:'Hard',
+ prompt:'A stick is broken at two points chosen uniformly at random along its length. What is the probability that the three pieces can form a triangle?', ans:0.25, tol:0.003,
+ hint:'The pieces form a triangle exactly when every piece is shorter than half the stick.',
+ sol:'Let the break points be X and Y on [0, 1]. A triangle forms when no piece is ≥ ½.\n\nIn the unit square that region is two small triangles with total area **1/4**.'},
+{topic:'prob', type:'num', id:'p-poisson-zero', title:'No orders in an hour', diff:'Medium',
+ prompt:'Orders arrive as a Poisson process with an average of 3 per hour. What is the probability of zero orders in a given hour?', ans:Math.exp(-3), tol:0.001,
+ hint:'P(K = k) = λᵏ e^(−λ) / k!.',
+ sol:'P(K = 0) = e^(−3) ≈ **0.0498**.'},
+{topic:'prob', type:'num', id:'p-two-aces', title:'Two aces', diff:'Easy',
+ prompt:'You draw two cards from a shuffled 52-card deck without replacement. What is the probability that both are aces?', ans:1/221, tol:0.0001,
+ hint:'Multiply the probability of an ace on the first draw by the probability of an ace on the second, given the first.',
+ sol:'(4/52) × (3/51) = 12/2652 = **1/221 ≈ 0.00452**.'},
+{topic:'prob', type:'open', id:'st-explain-pvalue', title:'Explain a p-value to a PM', diff:'Easy',
+ prompt:'A product manager asks you: "The test came back with p = 0.03. What does that actually mean?" Explain it without jargon.',
+ hint:'Start from "if there were truly no difference…", then say what a p-value is not.',
+ points:['Assuming there is no real difference (the null hypothesis), the p-value is the chance of seeing a result at least as extreme as the one observed.','It is not the probability that the null is true, not the chance the result is a fluke, and not the size of the effect.','Small p means the data would be surprising if nothing were going on; compare it to a threshold chosen before the test (usually 0.05).','Pair it with the effect size and confidence interval to judge whether the change matters for the business.','A concrete analogy helps, such as a coin landing heads 9 times out of 10.']},
+{topic:'prob', type:'open', id:'st-simpsons-paradox', title:'Simpson\'s paradox', diff:'Medium',
+ prompt:'What is Simpson\'s paradox? Give an example from product analytics and say how you would guard against it.',
+ hint:'Think of a mix shift between segments with different base rates.',
+ points:['A trend that holds within every subgroup reverses or disappears when the groups are combined, because group sizes differ and a confounder drives the mix.','Example: a new version converts better on both mobile and desktop but worse overall, because most of its traffic is mobile, which converts less.','Guard against it by segmenting on key confounders and checking for mix shifts between periods or groups.','Randomised experiments remove the confounding; in observational data, stratify or reweight.','Decide which level of aggregation actually answers the causal question.']},
+// ---------- Experiments ----------
+{topic:'ab', type:'open', id:'ab-ship-after-3-days', title:'Ship after 3 days?', diff:'Medium',
+ prompt:'Your checkout experiment shows +3% conversion with p = 0.04 after 3 days. The PM wants to ship today. What do you say?',
+ hint:'Cover validity first (peeking, duration, sample ratio), then size and guardrails, then a recommendation.',
+ points:['Was the sample size and duration fixed in advance? Stopping at the first significant result (peeking) inflates the false-positive rate well above 5%.','Three days misses weekly seasonality; run at least a full week, ideally two.','Novelty or primacy effects: early lifts often fade, so check the effect day by day.','Check sample ratio mismatch and that assignment and logging work.','Look at the confidence interval and practical significance, not just p; is the lower bound above zero and the gain worth the cost?','Check guardrail metrics (revenue per user, refunds, latency) and key segments such as new vs returning users and platforms.','Recommend continuing to the planned sample size, or use a sequential testing method if early stopping is a real need.']},
+{topic:'ab', type:'open', id:'ab-sample-ratio-mismatch', title:'Sample ratio mismatch', diff:'Medium',
+ prompt:'A 50/50 test ends with 50,600 users in control and 49,400 in treatment. Is that a problem? How would you check, and what could cause it?',
+ hint:'Run a chi-square goodness-of-fit test against the expected 50,000 / 50,000 split.',
+ points:['Chi-square test: χ² = 600²/50,000 + 600²/50,000 = 14.4, p ≈ 0.0001, so this is a real mismatch and not chance.','Results can\'t be trusted until it is explained, because the groups may now differ in who got in.','Causes: bucketing or randomisation bugs, redirects or slower loads dropping users in one arm, uneven bot filtering, logging differences, or a trigger condition that depends on the treatment.','Debug by slicing the ratio by day, platform, browser and country, and comparing assignment logs with exposure logs.','Fix the cause and rerun; don\'t reweight the data and carry on.']},
+{topic:'ab', type:'open', id:'ab-marketplace-interference', title:'Testing in a two-sided marketplace', diff:'Hard',
+ prompt:'You want to test a new pricing algorithm in a ride-sharing marketplace. Why might a standard user-level A/B test mislead you, and how would you design the experiment instead?',
+ hint:'Think about what treatment and control riders share.',
+ points:['Interference: treatment and control riders compete for the same drivers, so units are not independent (SUTVA is violated) and the measured lift can be biased, often overstated.','Randomise at a coarser level: by city or region (cluster or geo tests), or with switchback tests that alternate treatment over time windows within a market.','Trade-off: fewer units means less power; run longer, use variance reduction, and analyse geo tests with difference-in-differences or synthetic controls.','Switchback windows must be long enough for carry-over to fade, and the analysis must handle autocorrelation.','Measure both sides: rider conversion and wait times, driver earnings and utilisation, marketplace balance, plus guardrails.']},
+{topic:'ab', type:'open', id:'ab-multiple-metrics', title:'Many metrics, one test', diff:'Medium',
+ prompt:'Your experiment dashboard tracks 20 metrics. Two are significant at p < 0.05. How do you interpret this?',
+ hint:'How many false positives would you expect by chance alone?',
+ points:['With 20 independent metrics at α = 0.05, you expect about one false positive; the chance of at least one is 1 − 0.95²⁰ ≈ 64%.','Decide on one primary decision metric plus guardrails before the test; treat the rest as exploratory.','Correct for multiple comparisons: Bonferroni (0.05 / 20 = 0.0025) is strict; Benjamini–Hochberg controls the false discovery rate.','Ask whether the significant metrics plausibly connect to the change and agree with each other.','Confirm surprising findings with a follow-up experiment.']},
+{topic:'ab', type:'open', id:'ab-variance-reduction', title:'Get results faster', diff:'Hard',
+ prompt:'Your experiments need six weeks to reach adequate power. How could you get reliable results faster without simply accepting more false positives?',
+ hint:'Reduce variance, focus on affected users, or change the design.',
+ points:['CUPED or regression adjustment using a pre-experiment covariate, such as the same metric in prior weeks; variance shrinks by a factor of (1 − ρ²).','Use more sensitive metrics: cap or winsorise outliers, use binary or ratio metrics, or validated proxy metrics.','Trigger analysis: only analyse users who actually encountered the change.','Stratified randomisation or blocking on key covariates.','Sequential testing designs that allow valid early stopping.','Raise the traffic allocation or test fewer variants at once.']},
+// ---------- Product sense ----------
+{topic:'product', type:'open', id:'pr-dau-drop', title:'Daily active users fell 10%', diff:'Medium',
+ prompt:'Daily active users dropped 10% week over week. Walk through how you would investigate.',
+ hint:'Structure it: is it real, is it external, is it us, and where is it concentrated?',
+ points:['Clarify the definition of DAU, the timing, and whether the drop was sudden or gradual.','Rule out data issues first: tracking or logging changes, pipeline delays, bot filtering.','External factors: seasonality, holidays, the same week last year, competitor launches, outages, app store changes.','Internal changes: releases, experiments, marketing spend, notification changes.','Segment by platform, app version, country, new vs returning users, acquisition channel and tenure to find where the drop concentrates.','Break DAU into new, retained and resurrected users, and look at the funnel from app open to active.','Form hypotheses, confirm them with data, size the impact and recommend a fix plus monitoring.']},
+{topic:'product', type:'open', id:'pr-disappearing-posts', title:'Metrics for a new feature', diff:'Medium',
+ prompt:'A social app is launching photo updates that disappear after 24 hours. How would you define success, and which metrics would you track?',
+ hint:'Start from the goal of the feature, then choose one headline metric, supporting metrics and guardrails.',
+ points:['Start from the goal: more casual sharing between close friends, engagement and retention.','A headline metric, such as the share of daily users who post or view an update each day.','Adoption: share of users who post at least once, daily creators, time to first post.','Engagement: posts per creator, views per post, replies and reactions.','Retention: repeat posting rate and the effect on overall app retention.','Guardrails and cannibalisation: impact on main feed posts, messaging, time spent elsewhere, reports and blocks.','Measure with an A/B test that accounts for network effects, for example clustering by friend groups.']},
+{topic:'product', type:'open', id:'pr-delivery-subscription', title:'Launch a subscription?', diff:'Hard',
+ prompt:'A food-delivery app is considering a monthly subscription that includes free delivery. How would you decide whether to launch it?',
+ hint:'The core trade-off is lost delivery fees against extra orders. Watch out for who self-selects into subscribing.',
+ points:['Goals: order frequency, retention and share of wallet, weighed against margin.','Key trade-off: lost delivery-fee revenue against incremental orders; heavy users who already order a lot will subscribe first (cannibalisation and selection bias).','Model the break-even number of extra orders per subscriber and compare subscriber value with similar non-subscribers.','Test design: randomise who is offered the plan and analyse intent-to-treat; consider geo tests for effects on couriers and restaurants.','Metrics: subscription conversion, orders per user, contribution margin per user, churn, courier utilisation, restaurant outcomes.','Long-term view: churn after any free trial, and price-sensitivity tests.']},
+{topic:'product', type:'open', id:'pr-north-star', title:'Pick a north-star metric', diff:'Easy',
+ prompt:'What north-star metric would you choose for a music streaming app, and why? What could go wrong with it?',
+ hint:'A good north star reflects value to users, predicts long-term revenue and is something teams can move.',
+ points:['It should reflect value delivered to listeners, track long-term retention and revenue, and be measurable and movable by teams.','Example: weekly listening time per active user, or the number of users who listen on 3 or more days a week.','Pitfalls: time-based metrics can be gamed by autoplay; raw counts can reward low-quality engagement.','Pair it with guardrails: retention, satisfaction signals such as skips and saves, subscription conversion, artist outcomes.','Break it down into input metrics that individual teams own, such as discovery, playlist saves and onboarding.']},
+{topic:'product', type:'open', id:'pr-engagement-vs-revenue', title:'Engagement up, revenue down', diff:'Hard',
+ prompt:'A change to feed ranking increased engagement by 4% but reduced ad revenue by 2%. Should the company launch it?',
+ hint:'Check the results are trustworthy, understand why it happened, then weigh short-term against long-term value.',
+ points:['Confirm both effects are statistically significant and stable over time, and how each metric is defined.','Understand the mechanism: fewer ad impressions, lower ad click rate, or a shift in which users engage.','Short term vs long term: does more engagement improve retention and recover revenue later? Use a long-running holdout to find out.','Put both effects in a common currency, such as the long-term revenue value of engagement.','Check segments: is the revenue drop concentrated somewhere fixable, for example by tuning ad load?','Recommend a decision: launch with ad-load adjustments, or iterate, and agree the trade-off with stakeholders.']},
+// ---------- Machine learning ----------
+{topic:'ml', type:'open', id:'ml-bias-variance', title:'Bias-variance trade-off', diff:'Easy',
+ prompt:'Explain the bias-variance trade-off. How do you tell which one is hurting your model, and what do you do about each?',
+ hint:'Define both, then use training versus validation error to diagnose.',
+ points:['Bias is error from overly simple assumptions (underfitting); variance is sensitivity to the particular training data (overfitting). Expected error = bias² + variance + irreducible noise.','Diagnose with learning curves: high training and validation error means bias; low training error with a big gap to validation error means variance.','Fix bias: richer features, a more flexible model, less regularisation, longer training.','Fix variance: more data, regularisation, a simpler model, bagging or ensembles, early stopping, feature selection.','Use cross-validation to choose model complexity.']},
+{topic:'ml', type:'open', id:'ml-fraud-imbalance', title:'Fraud with 0.1% positives', diff:'Medium',
+ prompt:'You are building a fraud model where only 0.1% of transactions are fraud. How do you train and evaluate it?',
+ hint:'Start with why accuracy fails, then cover training, thresholds and validation.',
+ points:['Accuracy is useless: predicting "not fraud" every time scores 99.9%. Use precision, recall, PR-AUC, or recall at a fixed precision.','Handle imbalance with class weights in the loss, or by undersampling the majority or oversampling the minority (only inside the training folds).','Choose the decision threshold from business costs: missed fraud versus wrongly declined customers.','Split by time, not at random, to avoid leakage and to mimic production; fraud patterns drift.','Useful features: transaction velocity, device, merchant, user history. Account for delayed labels.','Monitor in production, retrain regularly, and route uncertain cases to human review.']},
+{topic:'ml', type:'open', id:'ml-l1-vs-l2', title:'L1 vs L2 regularisation', diff:'Easy',
+ prompt:'What is the difference between L1 and L2 regularisation, and when would you use each?',
+ hint:'Compare the penalties, then what each does to the weights.',
+ points:['Both add a penalty to the loss to reduce overfitting: L1 adds λΣ|w|, L2 adds λΣw².','L1 pushes some weights exactly to zero, giving sparse models and built-in feature selection; L2 shrinks all weights smoothly.','Geometric intuition: the L1 constraint region is a diamond whose corners lie on the axes.','L2 handles correlated features better by spreading weight; L1 tends to pick one of them. Elastic net combines both.','Bayesian view: L2 corresponds to a Gaussian prior, L1 to a Laplace prior. Scale features before regularising.']},
+{topic:'ml', type:'open', id:'ml-precision-or-recall', title:'Precision or recall?', diff:'Easy',
+ prompt:'For a spam filter and for a cancer screening test, would you favour precision or recall? Explain the trade-off.',
+ hint:'Ask which mistake is more expensive in each case.',
+ points:['Precision = TP / (TP + FP); recall = TP / (TP + FN). Moving the decision threshold trades one for the other.','Spam filter: favour precision, because sending a real email to spam (a false positive) is costly.','Cancer screening: favour recall, because missing a cancer (a false negative) is far worse, and follow-up tests weed out false positives.','Set the threshold from the costs of each error; use F1 or Fβ when you need one number, and PR curves to compare models.']},
+{topic:'ml', type:'open', id:'ml-forest-vs-boosting', title:'Random forest vs gradient boosting', diff:'Medium',
+ prompt:'Compare random forests and gradient boosting. When would you choose each?',
+ hint:'Bagging versus boosting: how the trees are built and what kind of error each reduces.',
+ points:['Both are tree ensembles. A random forest uses bagging: deep trees trained independently on bootstrap samples with random feature subsets, then averaged, which reduces variance.','Gradient boosting trains shallow trees one after another, each fitting the errors (gradients) of the ensemble so far, which reduces bias.','Boosting is usually more accurate on tabular data when tuned, but is more sensitive to hyperparameters (learning rate, depth, number of trees) and needs early stopping to avoid overfitting.','Random forests are robust with little tuning, train in parallel, and give out-of-bag error estimates.','Common implementations: XGBoost, LightGBM, CatBoost.']},
+{topic:'ml', type:'open', id:'ml-data-leakage', title:'Great offline, poor in production', diff:'Medium',
+ prompt:'Your churn model has an AUC of 0.98 offline but performs poorly in production. What might have happened?',
+ hint:'An AUC that high usually means the model saw something it shouldn\'t have.',
+ points:['Target leakage: features that encode the outcome or are only known after it, such as an account-closed date or a cancellation survey.','Temporal leakage: a random split instead of a time-based split, or features computed with future data.','Preprocessing leakage: scaling, imputation, target encoding or oversampling fitted on all the data before splitting.','The same users appearing in both training and test sets.','Training-serving skew: features computed differently in production, or not available at prediction time; data drift since training.','Fix with time-based validation, an audit of when each feature is available, pipelines fitted only on training folds, and monitoring.']}
+];
+
+// ---------- state ----------
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const inl = s => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
+const md = s => String(s ?? '').split(/\n\s*\n/).map(b => {
+  const ls = b.split('\n');
+  if (ls.every(l => /^\s*[-*] /.test(l))) return '<ul>' + ls.map(l => '<li>' + inl(l.replace(/^\s*[-*] /, '')) + '</li>').join('') + '</ul>';
+  return '<p>' + ls.map(inl).join('<br>') + '</p>';
+}).join('');
+
+let P = {}, G = [];
+try { P = JSON.parse(localStorage.getItem('dsgym.progress') || '{}') || {}; } catch (e) { P = {}; }
+try { G = JSON.parse(localStorage.getItem('dsgym.gen') || '[]') || []; } catch (e) { G = []; }
+let cur = null, topic = 'all', t0 = Date.now(), saveT = 0, lastRun = 'They have not run it yet.';
+let db = null, base = '', sample = null, pending = '';
+const writes = {};
+
+function addGen(g) {
+  if (!g || typeof g.id !== 'string' || !/^gen-[a-z0-9]+$/.test(g.id) || typeof g.title !== 'string' || !TNAME[g.topic] || Q.some(q => q.id === g.id)) return false;
+  Q.push(g); return true;
+}
+G.forEach(addGen);
+
+const st = id => P[id]?.s || '';
+function visible() {
+  const term = $('search').value.trim().toLowerCase(), f = $('filter').value;
+  return Q.filter(q => (topic === 'all' || q.topic === topic) &&
+    (!term || q.title.toLowerCase().includes(term)) &&
+    (f === 'all' || (f === 'solved' ? st(q.id) === 'solved' : st(q.id) !== 'solved')));
+}
+
+function renderTopics() {
+  $('topics').innerHTML = TOPICS.map(([k, n]) => {
+    const qs = Q.filter(q => k === 'all' || q.topic === k);
+    return `<button class="chip" type="button" data-t="${k}" aria-pressed="${k === topic}">${esc(n)} · ${qs.filter(q => st(q.id) === 'solved').length}/${qs.length}</button>`;
+  }).join('');
+}
+function renderStats() {
+  $('nsolved').textContent = Q.filter(q => st(q.id) === 'solved').length;
+  $('ntotal').textContent = Q.length;
+  $('bars').innerHTML = TOPICS.slice(1).map(([k, n]) => {
+    const qs = Q.filter(q => q.topic === k), s = qs.filter(q => st(q.id) === 'solved').length;
+    return `<span>${esc(n)}</span><span class="track"><i style="width:${qs.length ? Math.round(100 * s / qs.length) : 0}%"></i></span><span>${s}/${qs.length}</span>`;
+  }).join('');
+}
+function renderList() {
+  const v = visible();
+  $('list').innerHTML = v.length ? v.map(q => `<li><button type="button" data-id="${esc(q.id)}" aria-current="${q === cur}"><span class="dot ${st(q.id)}" aria-label="${st(q.id) || 'not started'}"></span><span>${esc(q.title)}</span><span class="d ${esc(q.diff)}">${esc(q.diff)}</span></button></li>`).join('')
+    : '<li class="muted">No questions match.</li>';
+}
+function renderAll() { renderTopics(); renderStats(); renderList(); }
+
+// ---------- persistence ----------
+function saveLocal() {
+  try { localStorage.setItem('dsgym.progress', JSON.stringify(P)); localStorage.setItem('dsgym.gen', JSON.stringify(G)); } catch (e) {}
+}
+function put(path, obj) {
+  if (!db) return;
+  writes[path] = (writes[path] || Promise.resolve()).then(() => db.doc(path).set(obj)).catch(() => setSync('Could not save to your account just now; progress is kept in this browser.'));
+}
+function record(id, patch) {
+  const before = st(id);
+  const next = { ...(P[id] || {}), id, ...patch, t: Date.now() };
+  if (before === 'solved' && patch.s === 'tried') next.s = 'solved';
+  P[id] = next;
+  saveLocal();
+  put(base + '/' + id, next);
+  if (next.s !== before) { renderAll(); const el = $('st'); if (el && cur?.id === id) el.textContent = label(id); }
+}
+const label = id => st(id) === 'solved' ? 'Solved' : st(id) === 'tried' ? 'Attempted' : '';
+const setSync = t => { $('sync').textContent = t; };
+
+async function connect() {
+  const c = self.claude;
+  if (!c?.use) return;
+  c.use('sample').then(s => { if (s) { sample = s; document.body.classList.add('ai'); } }).catch(() => {});
+  const [d, u] = await Promise.all([c.use('db'), c.use('user')]);
+  if (!d || !u) return;
+  const uid = await u.id();
+  if (!uid) return;
+  const b = 'data/users/' + uid;
+  const timer = setTimeout(() => setSync('Still connecting to your saved progress; for now it is kept in this browser.'), 10000);
+  try {
+    const [ps, gs] = await Promise.all([d.collection(b).get(), d.collection(b + '/lists/gen').get()]);
+    clearTimeout(timer);
+    db = d; base = b;
+    const remote = {};
+    ps.docs.forEach(s => {
+      const v = s.data();
+      if (!v || typeof v.id !== 'string') return;
+      remote[v.id] = v.t || 0;
+      if (!P[v.id] || (v.t || 0) > (P[v.id].t || 0)) P[v.id] = { ...v };
+    });
+    const known = new Set(G.map(g => g.id));
+    gs.docs.forEach(s => { const v = s.data(); if (v && !known.has(v.id) && addGen({ ...v })) G.push({ ...v }); });
+    if (ps.metadata && ps.metadata.fromCache === false) {
+      for (const id in P) if ((P[id].t || 0) > (remote[id] ?? -1)) put(b + '/' + id, P[id]);
+      const rg = new Set(gs.docs.map(s => s.data()?.id));
+      G.forEach(g => { if (!rg.has(g.id)) put(b + '/lists/gen/' + g.id, g); });
+    }
+    saveLocal();
+    setSync('Progress is saved to your account.');
+    renderAll();
+    if (pending && cur?.id !== pending && Q.some(q => q.id === pending)) open(pending);
+    else if (cur) { const el = $('st'); if (el) el.textContent = label(cur.id); }
+  } catch (e) {
+    clearTimeout(timer);
+    setSync('Could not reach your saved progress; it is kept in this browser.');
+  }
+}
+
+// ---------- engines ----------
+function loadScript(src) {
+  return new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error('Could not download ' + src)); document.head.append(s); });
+}
+let sqlP = null;
+function loadSql() {
+  sqlP ||= loadScript(SQLJS).then(() => initSqlJs());
+  return sqlP.catch(e => { sqlP = null; throw e; });
+}
+function runSql(SQL, code) {
+  const d = new SQL.Database();
+  try { d.run(SEED); const r = d.exec(code); return r.length ? r[r.length - 1] : { columns: [], values: [] }; }
+  finally { d.close(); }
+}
+const nv = v => v === null || v === undefined ? null : typeof v === 'number' ? Math.round(v * 100) / 100 : String(v);
+function compare(u, r, ordered) {
+  if (u.columns.length !== r.columns.length) return `Expected ${r.columns.length} column${r.columns.length > 1 ? 's' : ''} (${r.columns.join(', ')}), got ${u.columns.length}.`;
+  if (u.values.length !== r.values.length) return `Expected ${r.values.length} row${r.values.length === 1 ? '' : 's'}, got ${u.values.length}.`;
+  const a = u.values.map(x => JSON.stringify(x.map(nv))), b = r.values.map(x => JSON.stringify(x.map(nv)));
+  const as = [...a].sort(), bs = [...b].sort();
+  const same = as.every((x, i) => x === bs[i]);
+  if (!same) return 'The row count matches, but some values differ from the expected output.';
+  if (ordered && !a.every((x, i) => x === b[i])) return 'Right rows, wrong order. Check the sort the question asks for.';
+  return '';
+}
+function tbl(r, max = 60) {
+  if (!r.columns.length) return '<p class="muted">The query ran but returned no result set.</p>';
+  return '<div class="scroll"><table><thead><tr>' + r.columns.map(c => '<th>' + esc(c) + '</th>').join('') + '</tr></thead><tbody>' +
+    r.values.slice(0, max).map(row => '<tr>' + row.map(v => '<td>' + esc(v === null ? 'NULL' : v) + '</td>').join('') + '</tr>').join('') +
+    '</tbody></table></div>' + (r.values.length > max ? `<p class="muted">Showing ${max} of ${r.values.length} rows.</p>` : '') +
+    (r.values.length === 0 ? '<p class="muted">0 rows.</p>' : '');
+}
+
+const PYH = String.raw`
+import json, traceback
+def __close(a, b):
+    if hasattr(a, "item") and not hasattr(a, "__len__"):
+        a = a.item()
+    if isinstance(a, bool) or isinstance(b, bool):
+        return a == b
+    if isinstance(a, (int, float)) and isinstance(b, (int, float)):
+        return abs(a - b) < 1e-6
+    if isinstance(a, (list, tuple)) and isinstance(b, (list, tuple)):
+        return len(a) == len(b) and all(__close(x, y) for x, y in zip(a, b))
+    return a == b
+__ns = {"__name__": "__main__"}
+__res = []
+__err = None
+try:
+    exec(SETUP, __ns)
+    exec(compile(USER_CODE, "solution.py", "exec"), __ns)
+except Exception:
+    __err = "\n".join(l for l in traceback.format_exc().splitlines() if "<exec>" not in l and "_pyodide" not in l)
+if __err is None:
+    for __t in json.loads(TESTS_JSON):
+        __label = __t.get("name") or __t.get("call")
+        try:
+            if "call" in __t:
+                __got = eval(__t["call"], __ns)
+                __exp = eval(__t["exp"], __ns)
+                __ok = __close(__got, __exp)
+                __res.append([__label, __ok, "" if __ok else "got " + repr(__got) + ", expected " + repr(__exp)])
+            else:
+                exec(__t["code"], __ns)
+                __res.append([__label, True, ""])
+        except AssertionError as e:
+            __res.append([__label, False, str(e) or "assertion failed"])
+        except Exception as e:
+            __res.append([__label, False, type(e).__name__ + ": " + str(e)])
+json.dumps({"err": __err, "res": __res})
+`;
+let pyP = null, pdP = null;
+async function loadPy(pandas, say) {
+  say('Starting Python (about 10 MB, first run only)…');
+  pyP ||= loadScript(PYO + 'pyodide.js').then(() => loadPyodide({ indexURL: PYO }));
+  let py;
+  try { py = await pyP; } catch (e) { pyP = null; throw e; }
+  if (pandas) {
+    say('Loading pandas…');
+    pdP ||= py.loadPackage(['pandas']);
+    try { await pdP; } catch (e) { pdP = null; throw e; }
+  }
+  return py;
+}
+async function runPy(code, tests, pandas, say) {
+  const py = await loadPy(pandas, say);
+  say('Running…');
+  const out = [];
+  py.setStdout({ batched: s => out.push(s) });
+  py.setStderr({ batched: s => out.push(s) });
+  py.globals.set('USER_CODE', code);
+  py.globals.set('TESTS_JSON', JSON.stringify(tests));
+  py.globals.set('SETUP', pandas ? 'import pandas as pd\nimport numpy as np' : '');
+  const r = JSON.parse(py.runPython(PYH));
+  return { err: r.err, res: r.res || [], out: out.join('\n') };
+}
+
+// ---------- question view ----------
+function open(id, draft) {
+  pending = id || '';
+  const q = Q.find(x => x.id === id) || visible()[0] || Q[0];
+  cur = q; t0 = Date.now(); lastRun = 'They have not run it yet.';
+  if (location.hash.slice(1) !== q.id) location.hash = q.id;
+  const rec = P[q.id] || {};
+  const code = q.type === 'sql' || q.type === 'py';
+  let h = `<div class="meta"><span>${esc(TNAME[q.topic])}</span><span class="d ${esc(q.diff)}">${esc(q.diff)}</span>${q.gen ? '<span>Written by Claude</span>' : ''}<span id="st">${label(q.id)}</span><span class="clock" id="clock" title="Time on this question">0:00</span></div>
+<h2>${esc(q.title)}</h2><div class="prompt">${md(q.prompt)}</div>`;
+  if (q.type === 'sql') h += `<details class="schema" open><summary>Tables</summary><div class="tables">${TABLES.map(t => `<div><b>${t[0]}</b><br>${esc(t[1])}<br><span class="muted">${esc(t[2])}</span><button type="button" data-act="peek" data-t="${t[0]}">Preview rows</button></div>`).join('')}</div></details>`;
+  if (q.type === 'num') h += `<div class="row"><input id="ans" inputmode="decimal" autocomplete="off" placeholder="e.g. 0.25, 1/4 or 25%" aria-label="Your answer"></div>`;
+  else h += `<textarea class="ed${code ? '' : ' prose'}" id="ed" spellcheck="${!code}" aria-label="Your answer" placeholder="${code ? '' : 'Answer as you would out loud in the interview: structure first, then detail.'}"></textarea>`;
+  const B = (id, t, cls = '') => `<button class="btn ${cls}" type="button" id="${id}">${t}</button>`;
+  h += '<div class="actions">';
+  if (q.type === 'sql') h += B('run', 'Run and check', 'primary');
+  if (q.type === 'py') h += B('run', 'Run tests', 'primary');
+  if (q.type === 'num') h += B('run', 'Check answer', 'primary');
+  if (q.type === 'open') h += B('grade', 'Grade with Claude', 'primary aion') + B('sol', 'Key points') + B('mark', 'Mark as solved');
+  else h += B('hint', 'Hint') + B('nudge', 'Ask Claude for a nudge', 'aion') + B('sol', 'Solution');
+  if (code) h += B('reset', 'Reset') + '<span class="kbd">Ctrl or ⌘ + Enter runs</span>';
+  if (q.type === 'open') h += B('hint', 'Hint');
+  h += '</div><div id="out" aria-live="polite"></div><div id="more"></div>';
+  $('main').innerHTML = h;
+  const ed = $('ed') || $('ans');
+  ed.value = draft ?? rec.a ?? q.starter ?? '';
+  renderList();
+  if (q.type === 'sql') loadSql().catch(() => {});
+}
+function tick() {
+  const el = $('clock'); if (!el) return;
+  const s = Math.floor((Date.now() - t0) / 1000);
+  el.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+}
+setInterval(tick, 1000);
+
+const panel = (html) => `<div class="panel">${html}</div>`;
+function show(where, html) { $(where).innerHTML = html; }
+function value() { return ($('ed') || $('ans'))?.value ?? ''; }
+
+function parseNum(s) {
+  s = s.trim().replace(/,/g, '').replace(/\s+/g, '');
+  let m;
+  if ((m = s.match(/^(-?\d*\.?\d+)%$/))) return Number(m[1]) / 100;
+  if ((m = s.match(/^(-?\d*\.?\d+)\/(\d*\.?\d+)$/))) return Number(m[1]) / Number(m[2]);
+  return s === '' ? NaN : Number(s);
+}
+
+async function run() {
+  const q = cur, code = value();
+  const btn = $('run'); if (btn) btn.disabled = true;
+  try {
+    if (q.type === 'num') {
+      const x = parseNum(code);
+      if (!Number.isFinite(x)) { show('out', panel('<p class="verdict bad">Enter a number</p><p class="muted">Decimals, fractions like 1/6 and percentages like 16.7% all work.</p>')); return; }
+      const ok = Math.abs(x - q.ans) <= q.tol;
+      lastRun = `They answered ${code}, which is ${ok ? 'correct' : 'incorrect'}.`;
+      record(q.id, { a: code, s: ok ? 'solved' : 'tried' });
+      show('out', panel(ok ? '<p class="verdict ok">Correct</p><p class="muted">Open the solution to compare your working.</p>' : '<p class="verdict bad">Not quite</p><p class="muted">Try again, or open the hint.</p>'));
+      return;
+    }
+    if (q.type === 'sql') {
+      if (!code.trim()) { show('out', panel('<p class="muted">Write a query first.</p>')); return; }
+      show('out', panel('<p class="muted">Loading the SQL engine (1.3 MB)…</p>'));
+      const SQL = await loadSql();
+      let u;
+      try { u = runSql(SQL, code); }
+      catch (e) {
+        lastRun = 'SQLite error: ' + e.message;
+        record(q.id, { a: code, s: 'tried' });
+        show('out', panel(`<p class="verdict bad">Error</p><pre class="code">${esc(e.message)}</pre>`)); return;
+      }
+      const r = runSql(SQL, q.sol);
+      const msg = compare(u, r, q.ord);
+      lastRun = msg ? 'Query ran. Problem: ' + msg + ' Their first rows: ' + JSON.stringify(u.values.slice(0, 5)) : 'Correct.';
+      record(q.id, { a: code, s: msg ? 'tried' : 'solved' });
+      show('out', panel(`<p class="verdict ${msg ? 'bad' : 'ok'}">${msg ? 'Not yet' : 'Correct'}</p>${msg ? `<p>${esc(msg)}</p>` : ''}<h3>Your output</h3>${tbl(u)}${msg ? `<details><summary>Expected output</summary>${tbl(r)}</details>` : ''}`));
+      return;
+    }
+    if (q.type === 'py') {
+      const started = Date.now();
+      const say = t => show('out', panel(`<p class="muted">${esc(t)} <span id="secs"></span></p>`));
+      const iv = setInterval(() => { const e = $('secs'); if (e) e.textContent = Math.round((Date.now() - started) / 1000) + ' s'; }, 1000);
+      let r;
+      try { r = await runPy(code, q.tests, q.pandas, say); } finally { clearInterval(iv); }
+      const pass = !r.err && r.res.length > 0 && r.res.every(x => x[1]);
+      lastRun = r.err ? 'Python error: ' + r.err : r.res.map(x => (x[1] ? 'PASS ' : 'FAIL ') + x[0] + (x[2] ? ' — ' + x[2] : '')).join('\n');
+      record(q.id, { a: code, s: pass ? 'solved' : 'tried' });
+      const n = r.res.filter(x => x[1]).length;
+      show('out', panel(
+        (r.err ? `<p class="verdict bad">Error</p><pre class="code">${esc(r.err)}</pre>` :
+        `<p class="verdict ${pass ? 'ok' : 'bad'}">${pass ? `All ${r.res.length} tests passed` : `${n} of ${r.res.length} tests passed`}</p><ul class="tests">${r.res.map(x => `<li><span class="${x[1] ? 'ok' : 'bad'}">${x[1] ? '✓' : '✗'}</span><span><code>${esc(x[0])}</code>${x[2] ? `<br><span class="bad">${esc(x[2])}</span>` : ''}</span></li>`).join('')}</ul>`) +
+        (r.out.trim() ? `<h3>Printed output</h3><pre class="code">${esc(r.out)}</pre>` : '')));
+    }
+  } catch (e) {
+    show('out', panel(`<p class="verdict bad">Something went wrong</p><p>${esc(e.message || e)}</p><p class="muted">Check your connection and try again.</p>`));
+  } finally { if (btn) btn.disabled = false; }
+}
+
+function solution() {
+  const q = cur;
+  let h = '<h3>' + (q.type === 'open' ? 'Key points a strong answer covers' : 'Solution') + '</h3>';
+  if (q.type === 'sql') h += `<pre class="code">${esc(q.sol)}</pre>${q.note ? '<p>' + inl(q.note) + '</p>' : ''}`;
+  else if (q.type === 'py') h += `<pre class="code">${esc(q.sol)}</pre>`;
+  else if (q.type === 'num') h += md(q.sol);
+  else h += '<ul>' + (q.points || []).map(p => '<li>' + inl(p) + '</li>').join('') + '</ul>';
+  show('more', panel(h));
+}
+
+function aiError(e, where) {
+  if (e?.code === 'not_granted') { sample = null; document.body.classList.remove('ai'); show(where, panel('<p class="muted">Claude feedback was not allowed on this page, so it is hidden.</p>')); return; }
+  show(where, panel(`<p class="bad">${e?.code === 'rate_limited' ? 'Claude is busy right now. Try again in a minute.' : 'Claude could not answer: ' + esc(e?.message || 'unknown error')}</p>`));
+}
+
+async function nudge() {
+  if (!sample) return;
+  const q = cur, btn = $('nudge');
+  btn.disabled = true;
+  show('more', panel('<h3>Claude\'s nudge</h3><p class="pre" id="nudgetext">Thinking…</p>'));
+  const prompt = `You are a friendly data science interview coach. A candidate is practising this ${TNAME[q.topic]} question and wants a nudge.
+
+Question: ${q.title}
+${q.prompt}
+${q.type === 'sql' ? '\nSchema (SQLite):\n' + SCHEMA_TEXT + '\n' : ''}
+Their current attempt:
+${value() || '(empty)'}
+
+What happened when they ran it:
+${lastRun}
+
+Give a short nudge of 2 to 5 sentences: name the specific mistake or the next step. Do not write the full solution. Plain text only, no headings or markdown.`;
+  try {
+    const r = await sample(prompt, { onText: ({ text }) => { const el = $('nudgetext'); if (el) el.textContent = text; } });
+    const el = $('nudgetext'); if (el) el.textContent = r.text;
+  } catch (e) { aiError(e, 'more'); }
+  finally { btn.disabled = false; }
+}
+
+async function grade() {
+  if (!sample) return;
+  const q = cur, ans = value().trim(), btn = $('grade');
+  if (ans.length < 40) { show('out', panel('<p class="muted">Write a fuller answer first; a few sentences at least.</p>')); return; }
+  btn.disabled = true;
+  record(q.id, { a: ans, s: 'tried' });
+  show('out', panel('<p class="muted">Claude is reading your answer…</p>'));
+  const prompt = `You are a senior data scientist interviewing a candidate at a large tech company. Grade their answer to this interview question strictly but fairly.
+
+Question: ${q.prompt}
+
+A strong answer covers:
+- ${(q.points || []).join('\n- ')}
+
+Candidate's answer:
+"""
+${ans}
+"""
+
+Return only JSON: {"score": integer 1 to 5 where 5 is a strong-hire answer, "verdict": one sentence, "covered": [short strings naming what they did well], "missing": [short strings naming important gaps or mistakes], "next": "2 to 4 sentences on how to make the answer interview-ready, including how to structure it"}`;
+  try {
+    const j = await sample.json(prompt);
+    const sc = Math.max(1, Math.min(5, Math.round(Number(j?.score) || 1)));
+    const L = a => Array.isArray(a) && a.length ? '<ul>' + a.slice(0, 8).map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>' : '<p class="muted">None.</p>';
+    record(q.id, { a: ans, s: sc >= 4 ? 'solved' : 'tried', sc });
+    show('out', panel(`<p class="verdict ${sc >= 4 ? 'ok' : 'bad'}">Score ${sc} / 5</p><p>${esc(j?.verdict)}</p><h3>Covered well</h3>${L(j?.covered)}<h3>Missing</h3>${L(j?.missing)}<h3>Make it interview-ready</h3><p>${esc(j?.next)}</p><p class="muted">A score of 4 or 5 marks the question solved.</p>`));
+  } catch (e) { aiError(e, 'out'); }
+  finally { btn.disabled = false; }
+}
+
+async function peek(t) {
+  show('out', panel('<p class="muted">Loading the SQL engine…</p>'));
+  try { const SQL = await loadSql(); show('out', panel(`<h3>First rows of ${esc(t)}</h3>${tbl(runSql(SQL, `SELECT * FROM ${t} LIMIT 6`))}`)); }
+  catch (e) { show('out', panel(`<p class="bad">${esc(e.message)}</p>`)); }
+}
+
+// ---------- new questions from Claude ----------
+async function generate() {
+  if (!sample) return;
+  const t = topic === 'all' ? (cur?.topic || 'sql') : topic, diff = $('gdiff').value, btn = $('gen');
+  btn.disabled = true;
+  $('genmsg').textContent = `Writing a new ${diff.toLowerCase()} ${TNAME[t]} question…`;
+  const titles = Q.filter(q => q.topic === t).map(q => q.title).join('; ');
+  const head = `Write one new ${diff} data science interview question for the topic "${TNAME[t]}", in the style asked at large tech companies. It must differ from these existing questions: ${titles}.\n\nReturn only JSON with these fields: `;
+  const spec = {
+    sql: `{"title": short title, "difficulty": "${diff}", "prompt": the question in plain text, with table and column names in backticks; state the exact output columns in order, any required sort order and any rounding, "hint": one sentence, "solution_sql": a correct SQLite query, "ordered": true only if the prompt requires a sort order, "note": one sentence on the key idea}.\nIt must be answerable with SQLite (window functions available) on exactly this small sample schema:\n${SCHEMA_TEXT}`,
+    python: `{"title", "difficulty": "${diff}", "prompt": ask the candidate to write one Python function; name it and describe inputs, outputs and edge cases; use pandas only if natural, "pandas": boolean, "starter": a function stub with imports, ending in pass, 4-space indents, "tests": 3 to 5 objects {"call": a Python expression calling the function, "exp": a Python literal of the expected result}, "hint": one sentence, "solution": a correct reference implementation}`,
+    prob: `{"title", "difficulty": "${diff}", "prompt": a probability or statistics question with one numeric answer; say whether to give a probability between 0 and 1, "answer": the numeric answer as a JSON number, "tolerance": acceptable absolute error, "hint": one sentence, "solution": a worked solution in 3 to 8 short lines}. Double-check the arithmetic.`,
+    open: `{"title", "difficulty": "${diff}", "prompt": the question as an interviewer would ask it, "hint": one sentence on how to structure an answer, "points": 5 to 7 strings, each a key point a strong answer covers}`
+  };
+  const type = t === 'sql' ? 'sql' : t === 'python' ? 'py' : t === 'prob' ? 'num' : 'open';
+  try {
+    let q = null, err = '';
+    for (let tries = 0; tries < 2 && !q; tries++) {
+      const j = await sample.json(head + (spec[t] || spec.open) + (err ? `\n\nYour previous attempt failed: ${err}. Fix it.` : ''), { modelTier: 'complex' });
+      const g = { id: 'gen-' + Date.now().toString(36), topic: t, type, gen: true, title: String(j?.title || 'New question').slice(0, 120), diff: ['Easy', 'Medium', 'Hard'].includes(j?.difficulty) ? j.difficulty : diff, prompt: String(j?.prompt || ''), hint: String(j?.hint || '') };
+      if (!g.prompt) { err = 'the prompt was empty'; continue; }
+      if (type === 'sql') {
+        g.sol = String(j.solution_sql || ''); g.ord = !!j.ordered; g.note = String(j.note || '');
+        try { const r = runSql(await loadSql(), g.sol); if (!r.values.length) { err = 'the solution query returned no rows on the sample data'; continue; } }
+        catch (e) { err = 'the solution query failed in SQLite: ' + e.message; continue; }
+      } else if (type === 'num') {
+        g.ans = Number(j.answer); g.tol = Math.abs(Number(j.tolerance)) || Math.max(Math.abs(g.ans) * 0.01, 0.001); g.sol = String(j.solution || '');
+        if (!Number.isFinite(g.ans)) { err = 'answer was not a number'; continue; }
+      } else if (type === 'py') {
+        g.pandas = !!j.pandas; g.starter = String(j.starter || ''); g.sol = String(j.solution || '');
+        const tests = (Array.isArray(j.tests) ? j.tests : []).filter(x => x && typeof x.call === 'string' && typeof x.exp === 'string').map(x => ({ call: x.call, exp: x.exp }));
+        $('genmsg').textContent = 'Checking the tests against the reference solution…';
+        const r = await runPy(g.sol, tests, g.pandas, s => { $('genmsg').textContent = s; });
+        g.tests = r.err ? [] : tests.filter((x, i) => r.res[i]?.[1]);
+        if (!g.tests.length) { err = 'the reference solution did not pass its own tests' + (r.err ? ': ' + r.err : ''); continue; }
+      } else {
+        g.points = (Array.isArray(j.points) ? j.points : []).map(String).slice(0, 8);
+        if (g.points.length < 3) { err = 'too few key points'; continue; }
+      }
+      q = g;
+    }
+    if (!q) throw new Error('Claude\'s question did not pass checks (' + err + '). Try again.');
+    G.push(q); addGen(q); saveLocal(); put(base + '/lists/gen/' + q.id, q);
+    $('genmsg').textContent = 'Added "' + q.title + '". Questions written by Claude are checked automatically, but may be less polished.';
+    renderAll(); open(q.id);
+  } catch (e) {
+    if (e?.code) { aiError(e, 'out'); $('genmsg').textContent = ''; }
+    else $('genmsg').textContent = e.message || 'Could not write a question.';
+  } finally { btn.disabled = false; }
+}
+
+// ---------- events ----------
+$('topics').addEventListener('click', e => { const b = e.target.closest('button[data-t]'); if (!b) return; topic = b.dataset.t; renderTopics(); renderList(); });
+$('list').addEventListener('click', e => { const b = e.target.closest('button[data-id]'); if (b) open(b.dataset.id); });
+$('search').addEventListener('input', renderList);
+$('filter').addEventListener('change', renderList);
+$('random').addEventListener('click', () => {
+  const pool = visible().filter(q => st(q.id) !== 'solved' && q !== cur);
+  if (pool.length) open(pool[Math.floor(Math.random() * pool.length)].id);
+  else $('genmsg').textContent = 'Nothing unsolved here. Nice work.';
+});
+$('gen').addEventListener('click', generate);
+$('main').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const a = b.dataset.act || b.id;
+  if (a === 'run') run();
+  else if (a === 'hint') show('more', panel('<h3>Hint</h3>' + md(cur.hint)));
+  else if (a === 'sol') solution();
+  else if (a === 'reset') { $('ed').value = cur.starter || ''; record(cur.id, { a: $('ed').value }); }
+  else if (a === 'mark') { record(cur.id, { a: value(), s: 'solved' }); }
+  else if (a === 'nudge') nudge();
+  else if (a === 'grade') grade();
+  else if (a === 'peek') peek(b.dataset.t);
+});
+$('main').addEventListener('input', e => {
+  if (!e.target.matches('#ed,#ans')) return;
+  clearTimeout(saveT);
+  const id = cur.id, v = e.target.value;
+  saveT = setTimeout(() => record(id, { a: v }), 1200);
+});
+$('main').addEventListener('keydown', e => {
+  const t = e.target;
+  if (t.id === 'ans' && e.key === 'Enter') { e.preventDefault(); run(); return; }
+  if (t.id !== 'ed') return;
+  if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); cur.type === 'open' ? grade() : run(); return; }
+  if (e.key === 'Tab' && !e.shiftKey && cur.type !== 'open') {
+    e.preventDefault();
+    const s = t.selectionStart, en = t.selectionEnd;
+    t.setRangeText('    ', s, en, 'end');
+    t.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+});
+addEventListener('hashchange', () => { const id = location.hash.slice(1); if (id && id !== cur?.id && Q.some(q => q.id === id)) open(id); });
+addEventListener('claude:export', e => e.detail.setRows('#list', Q.map(q => ({ Topic: TNAME[q.topic], Question: q.title, Difficulty: q.diff, Status: label(q.id) || 'Not started', Prompt: q.prompt }))));
+
+const hot = self.claude?.hot;
+hot?.snapshot?.(() => ({ cur: cur?.id || '', draft: cur ? value() : null }));
+function start(d) {
+  d = d || {};
+  renderAll();
+  const want = location.hash.slice(1) || d.cur || '';
+  open(want, d.cur && d.cur === want && typeof d.draft === 'string' ? d.draft : undefined);
+  connect().catch(() => {});
+}
+hot?.ready ? hot.ready(start) : start(hot?.data ?? {});
+}
+</script>
+</body>
+</html>
