@@ -56,6 +56,8 @@ node tests/run.js
 
 You need Node 18 or later, the `sqlite3` command and `python3`. Questions that use pandas are skipped if pandas isn't installed. Nothing needs to be installed from npm.
 
+GitHub Actions runs the tests on every pull request and every push to `main` ([`.github/workflows/test.yml`](.github/workflows/test.yml)). There, a skipped check counts as a failure.
+
 The tests check that:
 
 - every question has the fields its type needs, and every id is unique
