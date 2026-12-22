@@ -681,18 +681,62 @@ const label = id => st(id) === 'solved' ? 'Solved' : st(id) === 'tried' ? 'Attem
 const num = q => Q.indexOf(q) + 1;
 
 // ---------- engines ----------
-function loadScript(src) {
-  return new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error('Could not download ' + src)); document.head.append(s); });
-}
-let sqlP = null;
-function loadSql() {
-  sqlP ||= loadScript(SQLJS).then(() => initSqlJs());
-  return sqlP.catch(e => { sqlP = null; throw e; });
-}
-function runSql(SQL, code) {
-  const d = new SQL.Database();
-  try { d.run(SEED); const r = d.exec(code); return r.length ? r[r.length - 1] : { columns: [], values: [] }; }
-  finally { d.close(); }
+// engine() is self-contained (it uses nothing outside itself) so its source can run in a
+// Web Worker, where a query or loop that never ends can be stopped. If workers are
+// unavailable it runs on the page instead. Errors carry a code: 'load' (download failed),
+// 'sql' (the query failed). It says 'Running…' once the user's code starts.
+function engine(cfg) {
+  const fail = (message, code) => Object.assign(new Error(message), { code });
+  const load = src => typeof importScripts === 'function'
+    ? new Promise(res => { importScripts(src); res(); })
+    : new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error('Could not download ' + src)); document.head.append(s); });
+  let sqlP = null, pyP = null, pdP = null;
+  async function getSql(say) {
+    if (!sqlP) { say?.('Loading the SQL engine (1.3 MB)…'); sqlP = load(cfg.sqljs).then(() => initSqlJs()); }
+    try { return await sqlP; } catch (e) { sqlP = null; throw fail(e.message || String(e), 'load'); }
+  }
+  async function getPy(pandas, say) {
+    if (!pyP) {
+      say?.('Starting Python (about 10 MB the first time)…');
+      pyP = load(cfg.pyo + 'pyodide.js').then(() => loadPyodide({ indexURL: cfg.pyo })).then(py => {
+        try { py.setStdin({ error: true }); } catch (e) {}
+        return py;
+      });
+    }
+    let py;
+    try { py = await pyP; } catch (e) { pyP = null; throw fail(e.message || String(e), 'load'); }
+    if (pandas) {
+      // Import here, before the time limit starts: the first pandas import takes seconds.
+      if (!pdP) { say?.('Loading pandas…'); pdP = py.loadPackage(['pandas']).then(() => py.runPython('import pandas, numpy')); }
+      try { await pdP; } catch (e) { pdP = null; throw fail(e.message || String(e), 'load'); }
+    }
+    return py;
+  }
+  return {
+    async sql(code, say) {
+      const SQL = await getSql(say);
+      say?.('Running…');
+      const d = new SQL.Database(), t = performance.now();
+      try {
+        d.run(cfg.seed);
+        const r = d.exec(code), last = r.length ? r[r.length - 1] : { columns: [], values: [] };
+        return { columns: last.columns, values: last.values, ms: performance.now() - t };
+      } catch (e) { throw fail(e.message || String(e), 'sql'); }
+      finally { d.close(); }
+    },
+    async py(code, tests, pandas, say) {
+      const py = await getPy(pandas, say);
+      say?.('Running…');
+      const out = [];
+      py.setStdout({ batched: s => out.push(s) });
+      py.setStderr({ batched: s => out.push(s) });
+      py.globals.set('USER_CODE', code);
+      py.globals.set('TESTS_JSON', JSON.stringify(tests));
+      py.globals.set('SETUP', pandas ? 'import pandas as pd\nimport numpy as np' : '');
+      const r = JSON.parse(py.runPython(cfg.harness));
+      return { err: r.err, res: r.res || [], out: out.join('\n') };
+    }
+  };
 }
 const nv = v => v === null || v === undefined ? null : typeof v === 'number' ? Math.round(v * 100) / 100 : String(v);
 function compare(u, r, ordered) {
@@ -751,31 +795,72 @@ if __err is None:
             __res.append([__label, False, type(e).__name__ + ": " + str(e)])
 json.dumps({"err": __err, "res": __res})
 `;
-let pyP = null, pdP = null;
-async function loadPy(pandas, say) {
-  say('Starting Python (about 10 MB, first run only)…');
-  pyP ||= loadScript(PYO + 'pyodide.js').then(() => loadPyodide({ indexURL: PYO }));
-  let py;
-  try { py = await pyP; } catch (e) { pyP = null; throw e; }
-  if (pandas) {
-    say('Loading pandas…');
-    pdP ||= py.loadPackage(['pandas']);
-    try { await pdP; } catch (e) { pdP = null; throw e; }
+// Code runs in a worker. Once the user's code starts, it gets LIMIT ms; past that the worker
+// is terminated (the call rejects with code 'timeout') and a fresh one starts next time.
+const CFG = { sqljs: SQLJS, pyo: PYO, seed: SEED, harness: PYH };
+const LIMIT = { sql: 5000, py: 10000 };
+const fail = (message, code) => Object.assign(new Error(message), { code });
+let W = null, wseq = 0, local = null, noWorker = false;
+const calls = new Map();
+function stopWorker(error) {
+  W?.terminate(); W = null;
+  for (const c of calls.values()) { clearTimeout(c.timer); c.rej(error); }
+  calls.clear();
+}
+function startWorker() {
+  if (W) return W;
+  const src = `const E = (${engine})(${JSON.stringify(CFG)});
+onmessage = async e => {
+  const { id, kind, args } = e.data, say = text => postMessage({ id, say: text });
+  try { postMessage({ id, ok: await E[kind](...args, say) }); }
+  catch (err) { postMessage({ id, err: { message: String((err && err.message) || err), code: (err && err.code) || '' } }); }
+};`;
+  let w;
+  try { w = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' }))); }
+  catch (e) { throw fail(String(e?.message || e), 'worker'); }
+  w.onmessage = e => {
+    const d = e.data, c = calls.get(d.id);
+    if (!c) return;
+    if ('say' in d) { c.say(d.say); return; }
+    clearTimeout(c.timer); calls.delete(d.id);
+    d.err ? c.rej(fail(d.err.message, d.err.code)) : c.res(d.ok);
+  };
+  w.onerror = e => { e.preventDefault(); stopWorker(fail(e.message || 'The code runner stopped.', 'worker')); };
+  return W = w;
+}
+function viaWorker(kind, args, say) {
+  return new Promise((res, rej) => {
+    const w = startWorker(), id = ++wseq;
+    const c = { res, rej, timer: 0, say: t => {
+      say?.(t);
+      if (t === 'Running…' && !c.timer) c.timer = setTimeout(() => {
+        calls.delete(id);
+        rej(fail('Time limit exceeded', 'timeout'));
+        stopWorker(fail('The code runner was restarted after a time limit. Try again.', 'stopped'));
+      }, LIMIT[kind]);
+    } };
+    calls.set(id, c);
+    w.postMessage({ id, kind, args });
+  });
+}
+async function exec(kind, args, say) {
+  if (!noWorker) {
+    try { return await viaWorker(kind, args, say); }
+    catch (e) {
+      if (e.code !== 'worker' && e.code !== 'load') throw e;
+      // The worker could not start or download the engine. If the page itself can, run
+      // there from now on (without the time limit).
+      local ||= engine(CFG);
+      const r = await local[kind](...args, say);
+      noWorker = true;
+      return r;
+    }
   }
-  return py;
+  local ||= engine(CFG);
+  return local[kind](...args, say);
 }
-async function runPy(code, tests, pandas, say) {
-  const py = await loadPy(pandas, say);
-  say('Running…');
-  const out = [];
-  py.setStdout({ batched: s => out.push(s) });
-  py.setStderr({ batched: s => out.push(s) });
-  py.globals.set('USER_CODE', code);
-  py.globals.set('TESTS_JSON', JSON.stringify(tests));
-  py.globals.set('SETUP', pandas ? 'import pandas as pd\nimport numpy as np' : '');
-  const r = JSON.parse(py.runPython(PYH));
-  return { err: r.err, res: r.res || [], out: out.join('\n') };
-}
+const runSql = (code, say) => exec('sql', [code], say);
+const runPy = (code, tests, pandas, say) => exec('py', [code, tests, pandas], say);
 
 // ---------- list view ----------
 function visible() {
@@ -896,12 +981,22 @@ async function connect() {
 
 // ---------- editor ----------
 let cm = null, ta = null;
+// Unsaved edits, by problem id and field, so one problem's pending save never cancels another's.
+let drafts = {};
+function flush() {
+  clearTimeout(saveT);
+  const d = drafts;
+  drafts = {};
+  for (const id in d) record(id, d[id]);
+}
 function draftChanged(v, key = 'a') {
   if (!cur) return;
+  (drafts[cur.id] ||= {})[key] = v;
   clearTimeout(saveT);
-  const id = cur.id;
-  saveT = setTimeout(() => record(id, { [key]: v }), 1200);
+  saveT = setTimeout(flush, 1200);
 }
+addEventListener('pagehide', flush);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flush(); });
 if (window.CodeMirror) {
   cm = CodeMirror($('edhost'), {
     theme: 'gym', lineNumbers: true, indentUnit: 4, tabSize: 4, indentWithTabs: false, matchBrackets: true, autoCloseBrackets: true,
@@ -940,6 +1035,7 @@ function value() {
 
 // ---------- workspace ----------
 function open(id, draft, notes) {
+  flush();
   pending = id || '';
   const q = Q.find(x => x.id === id);
   if (!q) { setView('list'); return; }
@@ -951,7 +1047,7 @@ function open(id, draft, notes) {
   renderConsole();
   setView('ws');
   renderRows();
-  if (q.type === 'sql') loadSql().catch(() => {});
+  if (q.type === 'sql') runSql('SELECT 1').catch(() => {});
 }
 function renderLeft() {
   const q = cur, s = st(q.id);
@@ -986,7 +1082,7 @@ function renderRight(draft, notes) {
   $('alt').hidden = code;
   if (code) { ED.set(draft ?? rec.a ?? q.starter ?? '', q.type === 'sql' ? 'text/x-sqlite' : 'python'); return; }
   if (q.type === 'num') {
-    $('alt').innerHTML = '<label for="ans">Your answer</label><input id="ans" inputmode="decimal" autocomplete="off" placeholder="e.g. 0.25, 1/4 or 25%"><p class="muted">Decimals, fractions and percentages all work. Press Enter to submit.</p><label for="notes">Working</label><textarea id="notes" placeholder="Scratch space for your working. Saved with your progress."></textarea>';
+    $('alt').innerHTML = '<label for="ans">Your answer</label><input id="ans" inputmode="decimal" autocomplete="off" placeholder="e.g. 0.25, 1/4 or 25%"><p class="muted">Decimals, fractions and percentages all work, and so do rounded answers like 0.17 for 1/6. Press Enter to submit.</p><label for="notes">Working</label><textarea id="notes" placeholder="Scratch space for your working. Saved with your progress."></textarea>';
     $('ans').value = draft ?? rec.a ?? '';
     $('notes').value = notes ?? rec.n ?? '';
   } else {
@@ -1027,12 +1123,23 @@ function tick() {
 }
 setInterval(tick, 1000);
 
+// Returns the value and, for a plain decimal or percentage, the decimal places (dp) and
+// significant digits (sig) typed. 16.7% gives { x: 0.167, dp: 3, sig: 3 }.
 function parseNum(s) {
   s = s.trim().replace(/,/g, '').replace(/\s+/g, '');
-  let m;
-  if ((m = s.match(/^(-?\d*\.?\d+)%$/))) return Number(m[1]) / 100;
-  if ((m = s.match(/^(-?\d*\.?\d+)\/(\d*\.?\d+)$/))) return Number(m[1]) / Number(m[2]);
-  return s === '' ? NaN : Number(s);
+  let m = s.match(/^-?(\d*)(?:\.(\d*))?(%?)$/);
+  if (m && (m[1] || m[2])) {
+    const pct = m[3] === '%', x = Number(s.replace('%', ''));
+    return { x: pct ? x / 100 : x, dp: (m[2] || '').length + (pct ? 2 : 0), sig: (m[1] + (m[2] || '')).replace(/^0+/, '').length };
+  }
+  if ((m = s.match(/^(-?\d*\.?\d+)\/(\d*\.?\d+)$/))) return { x: Number(m[1]) / Number(m[2]) };
+  return { x: s === '' ? NaN : Number(s) };
+}
+// Within the tolerance, or the exact answer rounded to the places typed, given at least two
+// significant digits: 0.17 and 17% pass for 1/6, but 0.2 does not.
+function isCorrect(q, p) {
+  if (Math.abs(p.x - q.ans) <= q.tol) return true;
+  return p.dp !== undefined && p.dp <= 15 && p.sig >= 2 && Math.abs(p.x - Number(q.ans.toFixed(p.dp))) < 1e-9;
 }
 const busyOn = on => { busy = on; $('runb').disabled = on; $('subb').disabled = on; };
 
@@ -1045,9 +1152,9 @@ async function act(kind) {
   setResult(q.id, '<p class="muted">Running…</p>');
   try {
     if (q.type === 'num') {
-      const code = value(), x = parseNum(code);
-      if (!Number.isFinite(x)) { setResult(q.id, '<p class="verdict bad">Enter a number</p><p class="muted">Decimals, fractions like 1/6 and percentages like 16.7% all work.</p>'); return; }
-      const ok = Math.abs(x - q.ans) <= q.tol;
+      const code = value(), p = parseNum(code);
+      if (!Number.isFinite(p.x)) { setResult(q.id, '<p class="verdict bad">Enter a number</p><p class="muted">Decimals, fractions like 1/6 and percentages like 16.7% all work.</p>'); return; }
+      const ok = isCorrect(q, p);
       lastRun = `They answered ${code}, which is ${ok ? 'correct' : 'incorrect'}.`;
       record(q.id, { a: code, s: ok ? 'solved' : 'tried' });
       setResult(q.id, ok ? '<p class="verdict ok">Accepted</p><p class="muted">Open the Solution tab to compare your working.</p>' : '<p class="verdict bad">Wrong Answer</p><p class="muted">Try again, or open the Hints tab.</p>');
@@ -1056,24 +1163,26 @@ async function act(kind) {
     const code = ED.get();
     if (!code.trim()) { setResult(q.id, '<p class="muted">Write some code first.</p>'); return; }
     if (q.type === 'sql') {
-      setResult(q.id, '<p class="muted">Loading the SQL engine (1.3 MB)…</p>');
-      const SQL = await loadSql();
-      const t = performance.now();
       let u;
-      try { u = runSql(SQL, code); }
+      try { u = await runSql(code, s => setResult(q.id, `<p class="muted">${esc(s)}</p>`)); }
       catch (e) {
-        lastRun = 'SQLite error: ' + e.message;
+        if (e.code !== 'sql' && e.code !== 'timeout') throw e;
+        const tle = e.code === 'timeout';
+        lastRun = tle ? `Their query hit the ${LIMIT.sql / 1000}-second time limit and was stopped.` : 'SQLite error: ' + e.message;
         record(q.id, { a: code, s: 'tried' });
-        setResult(q.id, `<p class="verdict bad">Runtime Error</p><pre class="code pre">${esc(e.message)}</pre>`); return;
+        setResult(q.id, tle
+          ? `<p class="verdict bad">Time Limit Exceeded</p><p>Your query ran for more than ${LIMIT.sql / 1000} seconds and was stopped. Look for a recursive CTE with no stopping condition.</p>`
+          : `<p class="verdict bad">Runtime Error</p><pre class="code pre">${esc(e.message)}</pre>`);
+        return;
       }
-      const ms = Math.max(1, Math.round(performance.now() - t));
+      const ms = Math.max(1, Math.round(u.ms));
       if (kind === 'run') {
         lastRun = 'They ran the query without submitting. First rows: ' + JSON.stringify(u.values.slice(0, 5));
         record(q.id, { a: code, s: 'tried' });
         setResult(q.id, `<p class="verdict">Output</p><p class="muted">Ran in ${ms} ms · ${u.values.length} row${u.values.length === 1 ? '' : 's'}. Submit to check it.</p><div class="box">${tbl(u)}</div>`);
         return;
       }
-      const r = runSql(SQL, q.sol);
+      const r = await runSql(q.sol);
       const msg = compare(u, r, q.ord);
       lastRun = msg ? 'Submitted. Problem: ' + msg + ' Their first rows: ' + JSON.stringify(u.values.slice(0, 5)) : 'Correct.';
       record(q.id, { a: code, s: msg ? 'tried' : 'solved' });
@@ -1088,8 +1197,16 @@ async function act(kind) {
     const paint = () => setResult(q.id, `<p class="muted">${esc(msg)} ${Math.round((Date.now() - started) / 1000)} s</p>`);
     const iv = setInterval(paint, 1000);
     let r;
-    try { r = await runPy(code, tests, q.pandas, s => { msg = s; paint(); }); } finally { clearInterval(iv); }
-    const n = r.res.filter(x => x[1]).length, all = !r.err && r.res.length > 0 && n === r.res.length;
+    try { r = await runPy(code, tests, q.pandas, s => { msg = s; paint(); }); }
+    catch (e) { if (e.code !== 'timeout') throw e; r = null; }
+    finally { clearInterval(iv); }
+    if (!r) {
+      lastRun = `${kind === 'run' ? 'They ran the sample cases' : 'They submitted'}, but the code hit the ${LIMIT.py / 1000}-second time limit and was stopped.`;
+      record(q.id, { a: code, s: 'tried' });
+      setResult(q.id, `<p class="verdict bad">Time Limit Exceeded</p><p>Your code ran for more than ${LIMIT.py / 1000} seconds and was stopped. Look for a loop that never ends.</p>`);
+      return;
+    }
+    const n =r.res.filter(x => x[1]).length, all = !r.err && r.res.length > 0 && n === r.res.length;
     lastRun = (kind === 'run' ? 'Ran the sample cases. ' : 'Submitted. ') + (r.err ? 'Python error: ' + r.err : r.res.map(x => (x[1] ? 'PASS ' : 'FAIL ') + x[0] + (x[2] ? ' — ' + x[2] : '')).join('\n'));
     record(q.id, { a: code, s: kind === 'submit' && all ? 'solved' : 'tried' });
     const head = r.err ? '<p class="verdict bad">Runtime Error</p>' : kind === 'run'
@@ -1163,7 +1280,7 @@ Return only JSON: {"score": integer 1 to 5 where 5 is a strong-hire answer, "ver
 async function peek(t) {
   const el = () => $('peek');
   if (el()) el().innerHTML = '<p class="muted" style="margin-top:10px">Loading the SQL engine…</p>';
-  try { const SQL = await loadSql(); if (el()) el().innerHTML = `<div class="box"><h4>First rows of ${esc(t)}</h4>${tbl(runSql(SQL, `SELECT * FROM ${t} LIMIT 6`))}</div>`; }
+  try { const r = await runSql(`SELECT * FROM ${t} LIMIT 6`); if (el()) el().innerHTML = `<div class="box"><h4>First rows of ${esc(t)}</h4>${tbl(r)}</div>`; }
   catch (e) { if (el()) el().innerHTML = `<p class="bad">${esc(e.message)}</p>`; }
 }
 
@@ -1190,8 +1307,11 @@ async function generate() {
       if (!g.prompt) { err = 'the prompt was empty'; continue; }
       if (type === 'sql') {
         g.sol = String(j.solution_sql || ''); g.ord = !!j.ordered; g.note = String(j.note || '');
-        try { const r = runSql(await loadSql(), g.sol); if (!r.values.length) { err = 'the solution query returned no rows on the sample data'; continue; } }
-        catch (e) { err = 'the solution query failed in SQLite: ' + e.message; continue; }
+        try { const r = await runSql(g.sol); if (!r.values.length) { err = 'the solution query returned no rows on the sample data'; continue; } }
+        catch (e) {
+          if (e.code !== 'sql' && e.code !== 'timeout') throw e;
+          err = e.code === 'timeout' ? 'the solution query did not finish within the time limit' : 'the solution query failed in SQLite: ' + e.message; continue;
+        }
       } else if (type === 'num') {
         g.ans = Number(j.answer); g.tol = Math.abs(Number(j.tolerance)) || Math.max(Math.abs(g.ans) * 0.01, 0.001); g.sol = String(j.solution || '');
         if (!Number.isFinite(g.ans)) { err = 'answer was not a number'; continue; }
@@ -1199,7 +1319,9 @@ async function generate() {
         g.pandas = !!j.pandas; g.starter = String(j.starter || ''); g.sol = String(j.solution || '');
         const tests = (Array.isArray(j.tests) ? j.tests : []).filter(x => x && typeof x.call === 'string' && typeof x.exp === 'string').map(x => ({ call: x.call, exp: x.exp }));
         $('genmsg').textContent = 'Checking the tests against the reference solution…';
-        const r = await runPy(g.sol, tests, g.pandas, s => { $('genmsg').textContent = s; });
+        let r;
+        try { r = await runPy(g.sol, tests, g.pandas, s => { $('genmsg').textContent = s; }); }
+        catch (e) { if (e.code !== 'timeout') throw e; err = 'the reference solution did not finish within the time limit'; continue; }
         g.tests = r.err ? [] : tests.filter((x, i) => r.res[i]?.[1]);
         if (!g.tests.length) { err = 'the reference solution did not pass its own tests' + (r.err ? ': ' + r.err : ''); continue; }
       } else {
@@ -1228,7 +1350,7 @@ function pick() {
   if (pool.length) open(pool[Math.floor(Math.random() * pool.length)].id);
   else $('genmsg').textContent = 'Nothing unsolved here. Nice work.';
 }
-const goList = () => { setView('list'); if (location.hash.slice(1) !== 'problems') location.hash = 'problems'; renderRows(); };
+const goList = () => { flush(); setView('list'); if (location.hash.slice(1) !== 'problems') location.hash = 'problems'; renderRows(); };
 $('home').addEventListener('click', goList);
 $('tolist').addEventListener('click', goList);
 $('prev').addEventListener('click', () => step(-1));
@@ -1240,7 +1362,7 @@ $('gen').addEventListener('click', generate);
 $('search').addEventListener('input', renderRows);
 $('fdiff').addEventListener('change', renderRows);
 $('fstat').addEventListener('change', renderRows);
-$('reset').addEventListener('click', () => { if (!cur || !isCode(cur)) return; ED.set(cur.starter || '', cur.type === 'sql' ? 'text/x-sqlite' : 'python'); record(cur.id, { a: ED.get() }); });
+$('reset').addEventListener('click', () => { if (!cur || !isCode(cur)) return; delete drafts[cur.id]?.a; ED.set(cur.starter || '', cur.type === 'sql' ? 'text/x-sqlite' : 'python'); record(cur.id, { a: ED.get() }); });
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-t],[data-lt],[data-ct],[data-act],#cmin');
   if (!b) return;
