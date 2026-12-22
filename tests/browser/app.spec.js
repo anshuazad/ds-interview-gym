@@ -137,6 +137,9 @@ test('Open questions without Claude show key points and can be marked solved', a
   await expect(page.locator('#subb')).toBeHidden();
   await page.locator('#con [data-act="showkeys"]').click();
   await expect(page.locator('#lp')).toContainText('Key points a strong answer covers');
+  const refs = byId('ml-bias-variance').refs || [];
+  await expect(page.locator('#lp .refs a')).toHaveCount(refs.length);
+  if (refs.length) await expect(page.locator('#lp .refs a').first()).toHaveAttribute('target', '_blank');
   await page.locator('#con [data-act="mark"]').click();
   await expect(verdict(page)).toHaveText('Marked as solved');
   await page.reload();

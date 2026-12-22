@@ -46,6 +46,7 @@ Add an object to `Q` in `questions.js`. The comment at the top of that file list
 
 - **Never change or reuse an `id`.** Saved progress is keyed by it.
 - For SQL questions, the reference query is the answer key: a user's output is compared with its output on the sample data.
+- For open questions, every key point should hold up against a published source, and `refs` lists 1–3 of those sources as further reading. Open each link and check that it supports the points before you add it. Prefer free textbooks, papers and official documentation over blog posts.
 
 Then run the tests.
 
