@@ -4,106 +4,197 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DS interview gym</title>
-<meta name="claude:search" content="A free practice app for data science interviews. Write and run SQL against a sample database, solve Python and pandas problems against tests, answer probability questions that are checked automatically, and get feedback on open-ended product, experiment and machine learning answers. A sidebar lists questions by topic with progress, beside an editor and results panel, like a coding interview prep site.">
+<meta name="claude:search" content="A free practice app for data science interviews, laid out like a coding practice site: a problem list with status, difficulty and a progress ring, and a split workspace with the problem description on the left and a code editor with a test console on the right. Run SQL against a sample database, solve Python and pandas problems against test cases, answer probability questions that are checked automatically, and get feedback on open-ended product, experiment and machine learning answers.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&family=Overpass+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fbfbf2,#0d1c24);--sea:light-dark(#bfe3ee,#12303c);--sea2:light-dark(#d9eff5,#183d4b);--ink:light-dark(#13242e,#e3ede8);--mute:light-dark(#4d6069,#9db2b9);--brown:light-dark(#a8551b,#e39a5f);--mag:light-dark(#d6127e,#ff5cad);--card:light-dark(#ffffff,#10252f);--code:light-dark(#f4f6ef,#09171d);--line:light-dark(rgb(19 36 46/.16),rgb(227 237 232/.16));--ok:light-dark(#0b7a48,#5fd39a);--bad:light-dark(#b3261e,#ff8a80)}
+:root{color-scheme:light dark;--bg:light-dark(#f0f2f5,#1a1a1a);--pane:light-dark(#ffffff,#262626);--pane2:light-dark(#f7f8fa,#2d2d2d);--hover:light-dark(#eceef2,#363636);--ink:light-dark(#1f2328,#eceff4);--mute:light-dark(#5d6876,#a3a9b4);--line:light-dark(#e1e4e8,#3a3a3a);--acc:light-dark(#d6127e,#ff5cad);--ok:light-dark(#0e8a5f,#3ccf8e);--okbg:light-dark(#11865c,#2c9a69);--bad:light-dark(#cf3328,#ff6b61);--e:light-dark(#0c8a7b,#2dc5ad);--m:light-dark(#b06f00,#ffb020);--h:light-dark(#cf3328,#ff5f56);--kw:light-dark(#a626a4,#c678dd);--str:light-dark(#3f8a35,#98c379);--numc:light-dark(#986801,#d19a66);--fn:light-dark(#2f6fe0,#61afef);--bi:light-dark(#0184bc,#56b6c2);--sel:light-dark(#d7e3fc,#3e4451)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.55 Overpass,system-ui,sans-serif;overflow-x:clip}
+html,body{height:100%;margin:0}
+body{display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:15px/1.55 Inter,system-ui,-apple-system,sans-serif;overflow-x:clip}
 button,input,select,textarea{font:inherit;color:inherit}
-code,pre,textarea.ed{font-family:"Overpass Mono",ui-monospace,Menlo,monospace}
+code,pre{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace;font-size:13px;font-variant-ligatures:none}
 pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
-:focus-visible{outline:3px solid var(--mag);outline-offset:2px}
-header{position:relative;overflow:hidden;display:flex;flex-wrap:wrap;gap:20px 48px;align-items:end;justify-content:space-between;padding:28px max(4vw,16px) 22px;border-bottom:1px solid var(--line)}
-header svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;color:var(--brown);opacity:.28}
-header>div{position:relative}
-h1{font-weight:800;font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0}
-.sub{margin:8px 0 0;color:var(--mute);max-width:58ch}
-.score{display:grid;gap:8px;width:min(100%,400px)}
-.big{color:var(--mute)}.big b{font-weight:800;font-size:44px;line-height:1;color:var(--ink)}
-.bars{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:5px 10px;align-items:center;font-size:13px}
-.track{height:8px;background:var(--sea);border-radius:4px;overflow:hidden}.track i{display:block;height:100%;background:var(--mag);border-radius:4px}
-.app{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr)}
-aside{background:var(--sea);padding:18px 16px 24px;display:flex;flex-direction:column;gap:12px}
-.topics{display:flex;flex-wrap:wrap;gap:6px}
-.chip{border:1px solid var(--line);background:var(--sea2);border-radius:999px;padding:6px 12px;min-height:40px;cursor:pointer;font-size:14px}
-.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.row>input{flex:1 1 140px}
-input,select,textarea{font-size:16px;border:1px solid var(--line);border-radius:8px;background:var(--card);padding:9px 11px;min-height:44px}
-#list{list-style:none;margin:0;padding:0;display:grid;gap:2px}
-#list button{all:unset;box-sizing:border-box;display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;padding:9px 10px;border-radius:8px;cursor:pointer;min-height:44px;line-height:1.3}
-#list button:hover{background:var(--sea2)}
-#list button[aria-current=true]{background:var(--card)}
-#list button:focus-visible{outline:3px solid var(--mag)}
-.dot{width:12px;height:12px;border-radius:50%;border:2px solid var(--mute)}
-.dot.tried{border-color:var(--brown);background:linear-gradient(90deg,var(--brown) 50%,transparent 50%)}
-.dot.solved{border-color:var(--mag);background:var(--mag)}
-.d{font-size:13px;color:var(--mute)}.d.Medium{color:var(--brown)}.d.Hard{color:var(--mag)}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:600;font-size:15px}
-.btn.primary{background:var(--mag);border-color:var(--mag);color:#fff}
-.btn:disabled{opacity:.55;cursor:progress}
-.aion{display:none!important}body.ai .aion{display:flex!important}body.ai .btn.aion{display:inline-flex!important}
-main{padding:24px max(4vw,16px) 40px;display:flex;flex-direction:column;gap:16px;max-width:1040px}
-.meta{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:14px;color:var(--mute)}
-.clock{margin-left:auto;font-family:"Overpass Mono",monospace}
-h2{font-weight:800;font-size:clamp(26px,3.4vw,36px);line-height:1.1;margin:0}
-.prompt{max-width:72ch}.prompt p{margin:0 0 10px}.prompt ul{margin:0 0 10px;padding-left:22px}
-.prompt code,.panel code{background:var(--sea2);padding:1px 5px;border-radius:4px;font-size:.92em}
-details.schema{border:1px solid var(--line);border-radius:10px;background:var(--card)}
-details.schema summary{cursor:pointer;padding:10px 14px;font-weight:600;min-height:44px}
-.tables{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:12px;padding:0 14px 14px}
-.tables div{border-left:3px solid var(--brown);padding:2px 0 2px 10px;font-size:14px}
-.tables b{font-family:"Overpass Mono",monospace}
-.tables button{all:unset;color:var(--mag);cursor:pointer;font-size:13px;padding:6px 0;display:block}
-.tables button:focus-visible{outline:2px solid var(--mag)}
-textarea.ed{width:100%;min-height:230px;background:var(--code);font-size:15px;line-height:1.5;tab-size:4;resize:vertical;padding:14px}
-textarea.prose{font-family:inherit;font-size:16px;min-height:220px}
-.actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.kbd{font-size:13px;color:var(--mute)}
-#out:empty,#more:empty{display:none}
-#out,#more{display:grid;gap:12px}
-.panel{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:14px 16px}
-.panel>:first-child{margin-top:0}.panel>:last-child{margin-bottom:0}
-.panel h3{font-size:15px;margin:0 0 6px;color:var(--mute);font-weight:600}
-.verdict{font-weight:800;font-size:19px;margin:0 0 6px}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+[hidden]{display:none!important}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:6px 14px;border-radius:8px;border:0;background:var(--hover);cursor:pointer;font-weight:500;font-size:14px;white-space:nowrap}
+.btn:hover{background:var(--line)}
+.btn.go{background:var(--okbg);color:#fff}.btn.go:hover{filter:brightness(1.08)}
+.btn.ghost{background:transparent}.btn.ghost:hover{background:var(--hover)}
+.btn:disabled{opacity:.5;cursor:progress}
+.icon{width:40px;padding:0}.icon svg{width:18px;height:18px}
+.aion{display:none!important}body.ai .aion{display:inline-flex!important}
+input,select,textarea{font-size:16px;border:1px solid var(--line);border-radius:8px;background:var(--pane);padding:7px 11px;min-height:40px}
+.sp{flex:1}
+nav.top{flex:none;display:flex;align-items:center;gap:6px;padding:6px 12px;background:var(--pane);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:8px;font-weight:700;font-size:16px;margin-right:4px;background:none;border:0;cursor:pointer;padding:4px 6px;border-radius:8px;min-height:40px}
+.brand svg{width:26px;height:26px}
+.brand:hover{background:var(--hover)}
+#runbar{display:flex;gap:8px}
+.stat{font-size:14px;color:var(--mute);padding:0 6px}.stat b{color:var(--ink)}
+#clock{font-family:"JetBrains Mono",monospace;font-size:14px;color:var(--mute);padding:0 6px}
+#lv{flex:1;overflow:auto}
+.lv{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;max-width:1240px;margin:0 auto;padding:20px 16px 40px}
+.lv h1{font-size:clamp(24px,3vw,30px);line-height:1.1;margin:0 0 14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:0;background:var(--pane);border-radius:999px;padding:6px 14px;min-height:40px;cursor:pointer;font-size:14px;box-shadow:inset 0 0 0 1px var(--line)}
+.chip span{color:var(--mute);margin-left:4px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--pane);box-shadow:none}.chip[aria-pressed=true] span{color:inherit;opacity:.7}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0;align-items:center}
+.filters input{flex:1 1 180px}
+.ptable{width:100%;border-collapse:collapse;background:var(--pane);border-radius:10px;overflow:hidden;font-size:14.5px}
+.ptable th{text-align:left;font-weight:500;color:var(--mute);padding:10px 12px;border-bottom:1px solid var(--line);font-size:13px}
+.ptable td{padding:9px 12px}
+.ptable tbody tr:nth-child(even){background:var(--pane2)}
+.ptable tbody tr:hover{background:var(--hover)}
+.ptable a{color:inherit;text-decoration:none;font-weight:500;display:block;padding:3px 0}
+.ptable a:hover{color:var(--acc)}
+.ptable td.s{width:44px;color:var(--ok)}.ptable td.s.tried{color:var(--m)}
+.s svg{width:18px;height:18px;display:block}
+.ptable td.t{color:var(--mute);font-size:13.5px}
+.e{color:var(--e)}.m{color:var(--m)}.h{color:var(--h)}
+.side{display:grid;gap:16px;align-content:start}
+.card{background:var(--pane);border-radius:10px;padding:16px;border:1px solid var(--line)}
+.card h2{font-size:15px;margin:0 0 12px;font-weight:600}
+.ring{display:flex;gap:18px;align-items:center}
+.ring svg{width:116px;height:116px;flex:none}
+.dl{display:grid;gap:10px;flex:1}
+.dl>div{display:grid;gap:4px;font-size:13px}
+.lab{display:flex;justify-content:space-between;gap:8px}
+.track{height:6px;background:var(--hover);border-radius:3px;overflow:hidden}.track i{display:block;height:100%;border-radius:3px;background:var(--acc)}
+.tb{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px 10px;align-items:center;font-size:13px}
+.muted{color:var(--mute);font-size:13.5px;margin:0}
+#ws{flex:1;min-height:0;padding:8px}
+.split{height:100%;display:grid;grid-template-columns:minmax(0,var(--split,44%)) 8px minmax(0,1fr)}
+.gutter{cursor:col-resize;display:flex;align-items:center;justify-content:center;touch-action:none;border-radius:4px}
+.gutter::after{content:"";width:2px;height:32px;border-radius:2px;background:var(--line)}
+.gutter:hover::after,.gutter:focus-visible::after,.gutter.drag::after{background:var(--acc)}
+.pane{background:var(--pane);border:1px solid var(--line);border-radius:10px;display:flex;flex-direction:column;overflow:hidden;min-height:0}
+.ptabs{flex:none;display:flex;align-items:center;gap:2px;padding:4px 6px;background:var(--pane2);border-bottom:1px solid var(--line);overflow-x:auto;min-height:44px}
+.tab{border:0;background:none;padding:6px 12px;border-radius:6px;cursor:pointer;font-size:13.5px;color:var(--mute);min-height:36px;white-space:nowrap}
+.tab:hover{color:var(--ink)}
+.tab[aria-selected=true]{color:var(--ink);font-weight:600;background:var(--pane)}
+.pbody{flex:1;overflow:auto;padding:16px 20px;min-height:0}
+.qt{font-size:21px;font-weight:700;line-height:1.25;margin:0 0 10px}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+.pill{font-size:12.5px;padding:3px 10px;border-radius:999px;background:var(--hover);font-weight:500}
+.pill.ok{color:var(--ok)}.pill.tried{color:var(--m)}
+.prompt p,.pbody>p{margin:0 0 12px}.prompt ul,.pbody ul{padding-left:20px;margin:0 0 12px}.pbody li{margin-bottom:4px}
+.pbody p code,.pbody li code{background:var(--hover);padding:1px 5px;border-radius:4px;font-size:12.5px}
+.pbody h3{font-size:14.5px;margin:20px 0 8px}
+.pbody h3:first-child{margin-top:0}
+table.mini{border-collapse:collapse;font-size:12.5px;margin:4px 0 16px;font-family:"JetBrains Mono",monospace}
+table.mini th,table.mini td{border:1px solid var(--line);padding:3px 10px;text-align:left}
+table.mini th{font-weight:500;color:var(--mute)}
+pre.ex{background:var(--pane2);border-left:2px solid var(--line);padding:10px 12px;border-radius:4px;margin:6px 0 14px;white-space:pre-wrap}
+pre.code{background:var(--pane2);padding:12px;border-radius:8px;margin:6px 0 12px}
+.phead{flex:none;display:flex;align-items:center;gap:8px;padding:2px 6px 2px 14px;background:var(--pane2);border-bottom:1px solid var(--line);font-size:13.5px;min-height:44px}
+.lang{font-weight:600}
+#edwrap{flex:1;min-height:0;position:relative}
+#edhost,#edhost .CodeMirror{height:100%}
+.CodeMirror{font-family:"JetBrains Mono",ui-monospace,monospace;font-variant-ligatures:none;font-size:14px;line-height:1.6;background:var(--pane);color:var(--ink)}
+.cm-s-gym .CodeMirror-gutters{background:var(--pane);border-right:0}
+.cm-s-gym .CodeMirror-linenumber{color:var(--mute);opacity:.75;padding:0 10px 0 6px}
+.cm-s-gym .CodeMirror-cursor{border-left:2px solid var(--ink)}
+.cm-s-gym .CodeMirror-selected,.cm-s-gym.CodeMirror-focused .CodeMirror-selected{background:var(--sel)}
+.cm-s-gym .cm-keyword{color:var(--kw)}.cm-s-gym .cm-string,.cm-s-gym .cm-string-2{color:var(--str)}.cm-s-gym .cm-number,.cm-s-gym .cm-atom{color:var(--numc)}.cm-s-gym .cm-comment{color:var(--mute);font-style:italic}.cm-s-gym .cm-def,.cm-s-gym .cm-variable-2,.cm-s-gym .cm-property{color:var(--fn)}.cm-s-gym .cm-builtin,.cm-s-gym .cm-type{color:var(--bi)}.cm-s-gym .cm-operator,.cm-s-gym .cm-variable{color:var(--ink)}
+.cm-s-gym .CodeMirror-matchingbracket{color:var(--ok)!important;text-decoration:underline}
+textarea.fallback{width:100%;height:100%;border:0;border-radius:0;resize:none;font-family:"JetBrains Mono",monospace;font-size:14px;line-height:1.6;padding:12px 16px;background:var(--pane)}
+#alt{flex:1;min-height:0;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:8px}
+#alt label{font-weight:600;font-size:14px}
+#alt textarea{flex:1;min-height:160px;resize:vertical;line-height:1.55}
+#alt input{font-size:18px;width:min(100%,360px)}
+.console{flex:none;height:var(--con,40%);display:flex;flex-direction:column;border-top:1px solid var(--line);min-height:0}
+.console.min{height:auto}.console.min .pbody{display:none}
+.console.min #cmin svg{transform:rotate(180deg)}
+.verdict{font-size:20px;font-weight:700;margin:0 0 4px}
 .ok{color:var(--ok)}.bad{color:var(--bad)}
-table{border-collapse:collapse;font-size:14px}
-th,td{border-bottom:1px solid var(--line);padding:6px 12px 6px 0;text-align:left;white-space:nowrap}
-th{font-weight:600;color:var(--mute)}
-pre.code{background:var(--code);padding:12px;border-radius:8px;margin:6px 0;font-size:14px}
-.tests{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:6px;font-size:14px}
-.tests li{display:grid;grid-template-columns:20px minmax(0,1fr);gap:6px}
-.tests code{background:none;padding:0}
+.cmp{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;margin-top:10px}
+.box{background:var(--pane2);border-radius:8px;padding:10px 12px;margin-top:10px}
+.cmp .box{margin-top:0}
+.box h4{margin:0 0 6px;font-size:12.5px;color:var(--mute);font-weight:500}
+.pbody table:not(.mini){border-collapse:collapse;font-size:13px;font-family:"JetBrains Mono",monospace}
+.pbody table:not(.mini) th,.pbody table:not(.mini) td{padding:4px 16px 4px 0;text-align:left;white-space:nowrap;border-bottom:1px solid var(--line)}
+.pbody table:not(.mini) th{color:var(--mute);font-weight:500}
+.pbody .cases{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:8px}
+.cases li{background:var(--pane2);border-radius:8px;padding:8px 12px;font-size:13px;margin:0}
+.cases code{background:none!important;padding:0!important}
 .pre{white-space:pre-wrap}
-.muted{color:var(--mute);font-size:14px;margin:0}
-footer{padding:18px max(4vw,16px) 28px;color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
-@media(max-width:860px){.app{grid-template-columns:minmax(0,1fr)}#list{max-height:40vh;overflow:auto}}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+@media(max-width:900px){body.inws #prog{display:none}.lv{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){
+html,body{height:auto}
+body{min-height:100%}
+#lv{overflow:visible}
+#ws{flex:none}
+.split{display:flex;flex-direction:column;gap:8px;height:auto}
+.gutter{display:none}
+.pbody{overflow:visible}
+#edwrap{flex:none;height:340px}
+#alt{flex:none}
+.console{height:auto}
+}
+@media(max-width:600px){.ptable td.t,.ptable th.t{display:none}.bt,#tolist,#clock{display:none!important}body.inws #prog{display:none}nav.top{padding:6px 8px;gap:4px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
-<header>
-<svg viewBox="0 0 1200 200" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.2"><path d="M560 210C640 150 700 170 760 120S900 60 980 90 1120 40 1210 60"/><path d="M620 210C690 165 740 180 800 140S920 95 990 120 1120 85 1210 100"/><path d="M690 210C740 185 790 195 840 165S940 135 1000 150 1120 125 1210 140"/><path d="M760 210C800 200 840 205 880 190S960 170 1010 180 1120 165 1210 175"/><path d="M900 -10C930 20 980 30 1030 20S1140 -5 1210 10"/><path d="M960 -10C990 10 1030 15 1070 8S1160 -5 1210 -2"/></g></svg>
-<div><h1>DS interview gym</h1><p class="sub">SQL, Python, probability, experiments, product sense and machine learning questions for data science interviews. Run your code, check your answers and get feedback for free.</p></div>
-<div class="score"><div class="big"><b id="nsolved">0</b> of <span id="ntotal">0</span> solved</div><div class="bars" id="bars"></div></div>
-</header>
-<div class="app">
-<aside>
-<div class="topics" id="topics" role="group" aria-label="Topics"></div>
-<div class="row"><input id="search" type="search" placeholder="Search questions" aria-label="Search questions" autocomplete="off"><select id="filter" aria-label="Show"><option value="all">All</option><option value="todo">To do</option><option value="solved">Solved</option></select></div>
-<ul id="list"></ul>
-<div class="row"><button class="btn" id="random" type="button">Random unsolved</button></div>
-<div class="aion row"><select id="gdiff" aria-label="Difficulty of the new question"><option>Easy</option><option selected>Medium</option><option>Hard</option></select><button class="btn" id="gen" type="button">New question with Claude</button></div>
-<p class="muted" id="genmsg" aria-live="polite"></p>
-</aside>
-<main id="main"><p class="muted">Loading questions…</p></main>
+<nav class="top" aria-label="Main">
+<button class="brand" id="home" type="button" title="Problem list"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--ink)"/><rect x="7" y="17" width="4" height="8" rx="1" fill="var(--pane)"/><rect x="14" y="11" width="4" height="14" rx="1" fill="var(--pane)"/><rect x="21" y="6" width="4" height="19" rx="1" fill="var(--acc)"/></svg><span class="bt">DS interview gym</span></button>
+<button class="btn ghost" id="tolist" type="button">Problem list</button>
+<button class="btn ghost icon" id="prev" type="button" aria-label="Previous problem" title="Previous problem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+<button class="btn ghost icon" id="next" type="button" aria-label="Next problem" title="Next problem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button>
+<button class="btn ghost icon" id="pick" type="button" aria-label="Random unsolved problem" title="Random unsolved problem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg></button>
+<span class="sp"></span>
+<div id="runbar"><button class="btn" id="runb" type="button" title="Run (Ctrl or ⌘ + ')"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg>Run</button><button class="btn go" id="subb" type="button" title="Submit (Ctrl or ⌘ + Enter)">Submit</button></div>
+<span class="sp"></span>
+<span id="clock" title="Time on this problem">0:00</span>
+<span class="stat" id="prog"></span>
+</nav>
+
+<section id="lv">
+<div class="lv">
+<div>
+<h1>Problems</h1>
+<div class="chips" id="chips" role="group" aria-label="Topics"></div>
+<div class="filters">
+<input id="search" type="search" placeholder="Search problems" aria-label="Search problems" autocomplete="off">
+<select id="fdiff" aria-label="Difficulty"><option value="all">Difficulty</option><option>Easy</option><option>Medium</option><option>Hard</option></select>
+<select id="fstat" aria-label="Status"><option value="all">Status</option><option value="todo">To do</option><option value="tried">Attempted</option><option value="solved">Solved</option></select>
+<span class="aion row"><select id="gdiff" aria-label="Difficulty of the new problem"><option>Easy</option><option selected>Medium</option><option>Hard</option></select><button class="btn" id="gen" type="button">New problem with Claude</button></span>
 </div>
-<footer><span id="sync">Progress is saved in this browser.</span> The tables are made-up sample data. SQL runs on SQLite in your browser; Python runs on Pyodide, which downloads about 10 MB the first time.</footer>
+<p class="muted" id="genmsg" aria-live="polite"></p>
+<table class="ptable" id="rows"><thead><tr><th>Status</th><th>Title</th><th class="t">Topic</th><th>Difficulty</th></tr></thead><tbody id="tbody"></tbody></table>
+</div>
+<div class="side">
+<div class="card"><h2>Progress</h2><div class="ring" id="ring"></div></div>
+<div class="card"><h2>By topic</h2><div class="tb" id="tbars"></div></div>
+<div class="card"><p class="muted" id="sync">Progress is saved in this browser.</p><p class="muted" style="margin-top:8px">The SQL tables are made-up sample data. SQL runs on SQLite in your browser; Python runs on Pyodide, which downloads about 10 MB the first time.</p></div>
+</div>
+</div>
+</section>
+
+<section id="ws" hidden>
+<div class="split" id="split">
+<div class="pane l"><div class="ptabs" id="ltabs" role="tablist" aria-label="Problem"></div><div class="pbody" id="lp"></div></div>
+<div class="gutter" id="gutter" role="separator" aria-orientation="vertical" aria-label="Resize panes" tabindex="0"></div>
+<div class="pane r">
+<div class="phead"><span class="lang" id="lang">SQLite</span><span class="sp"></span><button class="btn ghost" id="reset" type="button" title="Reset to the starter code">Reset</button></div>
+<div id="edwrap"><div id="edhost"></div></div>
+<div id="alt" hidden></div>
+<div class="console" id="console"><div class="ptabs" id="ctabs" role="tablist" aria-label="Console"></div><div class="pbody" id="con" aria-live="polite"></div></div>
+</div>
+</div>
+</section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/sql/sql.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
 <script>
 {
 const SQLJS = 'https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-asm.js';
@@ -556,7 +647,7 @@ def fill_by_group(df):
  points:['Target leakage: features that encode the outcome or are only known after it, such as an account-closed date or a cancellation survey.','Temporal leakage: a random split instead of a time-based split, or features computed with future data.','Preprocessing leakage: scaling, imputation, target encoding or oversampling fitted on all the data before splitting.','The same users appearing in both training and test sets.','Training-serving skew: features computed differently in production, or not available at prediction time; data drift since training.','Fix with time-based validation, an audit of when each feature is available, pipelines fitted only on training folds, and monitoring.']}
 ];
 
-// ---------- state ----------
+// ---------- helpers & state ----------
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const inl = s => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
@@ -565,107 +656,29 @@ const md = s => String(s ?? '').split(/\n\s*\n/).map(b => {
   if (ls.every(l => /^\s*[-*] /.test(l))) return '<ul>' + ls.map(l => '<li>' + inl(l.replace(/^\s*[-*] /, '')) + '</li>').join('') + '</ul>';
   return '<p>' + ls.map(inl).join('<br>') + '</p>';
 }).join('');
+const COLS = {};
+for (const m of SEED.matchAll(/CREATE TABLE (\w+)\(([^;]*?)\);/g)) COLS[m[1]] = m[2].split(',').map(s => s.trim().split(/\s+/).slice(0, 2));
+const DC = { Easy: 'e', Medium: 'm', Hard: 'h' };
+const ICON = {
+  solved: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-label="Solved"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  tried: '<svg viewBox="0 0 24 24" aria-label="Attempted"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg>'
+};
 
 let P = {}, G = [];
 try { P = JSON.parse(localStorage.getItem('dsgym.progress') || '{}') || {}; } catch (e) { P = {}; }
 try { G = JSON.parse(localStorage.getItem('dsgym.gen') || '[]') || []; } catch (e) { G = []; }
-let cur = null, topic = 'all', t0 = Date.now(), saveT = 0, lastRun = 'They have not run it yet.';
+let view = 'list', cur = null, topic = 'all', ltab = 'desc', ctab = 'result', t0 = Date.now(), saveT = 0, busy = false, lastRun = 'They have not run it yet.';
 let db = null, base = '', sample = null, pending = '';
-const writes = {};
+const writes = {}, revealed = new Set(), results = {};
 
 function addGen(g) {
   if (!g || typeof g.id !== 'string' || !/^gen-[a-z0-9]+$/.test(g.id) || typeof g.title !== 'string' || !TNAME[g.topic] || Q.some(q => q.id === g.id)) return false;
   Q.push(g); return true;
 }
 G.forEach(addGen);
-
 const st = id => P[id]?.s || '';
-function visible() {
-  const term = $('search').value.trim().toLowerCase(), f = $('filter').value;
-  return Q.filter(q => (topic === 'all' || q.topic === topic) &&
-    (!term || q.title.toLowerCase().includes(term)) &&
-    (f === 'all' || (f === 'solved' ? st(q.id) === 'solved' : st(q.id) !== 'solved')));
-}
-
-function renderTopics() {
-  $('topics').innerHTML = TOPICS.map(([k, n]) => {
-    const qs = Q.filter(q => k === 'all' || q.topic === k);
-    return `<button class="chip" type="button" data-t="${k}" aria-pressed="${k === topic}">${esc(n)} · ${qs.filter(q => st(q.id) === 'solved').length}/${qs.length}</button>`;
-  }).join('');
-}
-function renderStats() {
-  $('nsolved').textContent = Q.filter(q => st(q.id) === 'solved').length;
-  $('ntotal').textContent = Q.length;
-  $('bars').innerHTML = TOPICS.slice(1).map(([k, n]) => {
-    const qs = Q.filter(q => q.topic === k), s = qs.filter(q => st(q.id) === 'solved').length;
-    return `<span>${esc(n)}</span><span class="track"><i style="width:${qs.length ? Math.round(100 * s / qs.length) : 0}%"></i></span><span>${s}/${qs.length}</span>`;
-  }).join('');
-}
-function renderList() {
-  const v = visible();
-  $('list').innerHTML = v.length ? v.map(q => `<li><button type="button" data-id="${esc(q.id)}" aria-current="${q === cur}"><span class="dot ${st(q.id)}" aria-label="${st(q.id) || 'not started'}"></span><span>${esc(q.title)}</span><span class="d ${esc(q.diff)}">${esc(q.diff)}</span></button></li>`).join('')
-    : '<li class="muted">No questions match.</li>';
-}
-function renderAll() { renderTopics(); renderStats(); renderList(); }
-
-// ---------- persistence ----------
-function saveLocal() {
-  try { localStorage.setItem('dsgym.progress', JSON.stringify(P)); localStorage.setItem('dsgym.gen', JSON.stringify(G)); } catch (e) {}
-}
-function put(path, obj) {
-  if (!db) return;
-  writes[path] = (writes[path] || Promise.resolve()).then(() => db.doc(path).set(obj)).catch(() => setSync('Could not save to your account just now; progress is kept in this browser.'));
-}
-function record(id, patch) {
-  const before = st(id);
-  const next = { ...(P[id] || {}), id, ...patch, t: Date.now() };
-  if (before === 'solved' && patch.s === 'tried') next.s = 'solved';
-  P[id] = next;
-  saveLocal();
-  put(base + '/' + id, next);
-  if (next.s !== before) { renderAll(); const el = $('st'); if (el && cur?.id === id) el.textContent = label(id); }
-}
 const label = id => st(id) === 'solved' ? 'Solved' : st(id) === 'tried' ? 'Attempted' : '';
-const setSync = t => { $('sync').textContent = t; };
-
-async function connect() {
-  const c = self.claude;
-  if (!c?.use) return;
-  c.use('sample').then(s => { if (s) { sample = s; document.body.classList.add('ai'); } }).catch(() => {});
-  const [d, u] = await Promise.all([c.use('db'), c.use('user')]);
-  if (!d || !u) return;
-  const uid = await u.id();
-  if (!uid) return;
-  const b = 'data/users/' + uid;
-  const timer = setTimeout(() => setSync('Still connecting to your saved progress; for now it is kept in this browser.'), 10000);
-  try {
-    const [ps, gs] = await Promise.all([d.collection(b).get(), d.collection(b + '/lists/gen').get()]);
-    clearTimeout(timer);
-    db = d; base = b;
-    const remote = {};
-    ps.docs.forEach(s => {
-      const v = s.data();
-      if (!v || typeof v.id !== 'string') return;
-      remote[v.id] = v.t || 0;
-      if (!P[v.id] || (v.t || 0) > (P[v.id].t || 0)) P[v.id] = { ...v };
-    });
-    const known = new Set(G.map(g => g.id));
-    gs.docs.forEach(s => { const v = s.data(); if (v && !known.has(v.id) && addGen({ ...v })) G.push({ ...v }); });
-    if (ps.metadata && ps.metadata.fromCache === false) {
-      for (const id in P) if ((P[id].t || 0) > (remote[id] ?? -1)) put(b + '/' + id, P[id]);
-      const rg = new Set(gs.docs.map(s => s.data()?.id));
-      G.forEach(g => { if (!rg.has(g.id)) put(b + '/lists/gen/' + g.id, g); });
-    }
-    saveLocal();
-    setSync('Progress is saved to your account.');
-    renderAll();
-    if (pending && cur?.id !== pending && Q.some(q => q.id === pending)) open(pending);
-    else if (cur) { const el = $('st'); if (el) el.textContent = label(cur.id); }
-  } catch (e) {
-    clearTimeout(timer);
-    setSync('Could not reach your saved progress; it is kept in this browser.');
-  }
-}
+const num = q => Q.indexOf(q) + 1;
 
 // ---------- engines ----------
 function loadScript(src) {
@@ -764,45 +777,255 @@ async function runPy(code, tests, pandas, say) {
   return { err: r.err, res: r.res || [], out: out.join('\n') };
 }
 
-// ---------- question view ----------
-function open(id, draft) {
+// ---------- list view ----------
+function visible() {
+  const term = $('search').value.trim().toLowerCase(), fd = $('fdiff').value, fs = $('fstat').value;
+  return Q.filter(q => (topic === 'all' || q.topic === topic) &&
+    (!term || q.title.toLowerCase().includes(term) || String(num(q)) === term) &&
+    (fd === 'all' || q.diff === fd) &&
+    (fs === 'all' || (fs === 'todo' ? !st(q.id) : st(q.id) === fs)));
+}
+function renderChips() {
+  $('chips').innerHTML = TOPICS.map(([k, n]) => {
+    const qs = Q.filter(q => k === 'all' || q.topic === k);
+    return `<button class="chip" type="button" data-t="${k}" aria-pressed="${k === topic}">${esc(n)}<span>${qs.length}</span></button>`;
+  }).join('');
+}
+function renderRows() {
+  const v = visible();
+  $('tbody').innerHTML = v.length ? v.map(q => {
+    const s = st(q.id);
+    return `<tr><td class="s ${s}">${ICON[s] || ''}</td><td><a href="#${esc(q.id)}">${num(q)}. ${esc(q.title)}</a></td><td class="t">${esc(TNAME[q.topic])}</td><td class="${DC[q.diff] || ''}">${esc(q.diff)}</td></tr>`;
+  }).join('') : '<tr><td colspan="4" class="muted">No problems match these filters.</td></tr>';
+}
+function renderStats() {
+  const solved = Q.filter(q => st(q.id) === 'solved').length, C = 2 * Math.PI * 50, f = Q.length ? solved / Q.length : 0;
+  const rows = ['Easy', 'Medium', 'Hard'].map(d => {
+    const qs = Q.filter(q => q.diff === d), s = qs.filter(q => st(q.id) === 'solved').length;
+    return `<div><span class="lab"><span class="${DC[d]}">${d}</span><span><b>${s}</b>/${qs.length}</span></span><span class="track"><i style="width:${qs.length ? 100 * s / qs.length : 0}%;background:var(--${DC[d]})"></i></span></div>`;
+  }).join('');
+  $('ring').innerHTML = `<svg viewBox="0 0 120 120" role="img" aria-label="${solved} of ${Q.length} solved"><circle cx="60" cy="60" r="50" fill="none" stroke="var(--hover)" stroke-width="9"/><circle cx="60" cy="60" r="50" fill="none" stroke="var(--acc)" stroke-width="9" stroke-linecap="${f ? 'round' : 'butt'}" stroke-dasharray="${f * C} ${C}" transform="rotate(-90 60 60)"/><text x="60" y="60" text-anchor="middle" font-size="28" font-weight="700" fill="currentColor">${solved}</text><text x="60" y="80" text-anchor="middle" font-size="12" fill="var(--mute)">of ${Q.length} solved</text></svg><div class="dl">${rows}</div>`;
+  $('tbars').innerHTML = TOPICS.slice(1).map(([k, n]) => {
+    const qs = Q.filter(q => q.topic === k), s = qs.filter(q => st(q.id) === 'solved').length;
+    return `<span>${esc(n)}</span><span class="track"><i style="width:${qs.length ? 100 * s / qs.length : 0}%"></i></span><span>${s}/${qs.length}</span>`;
+  }).join('');
+}
+function renderTop() {
+  $('prog').innerHTML = `<b>${Q.filter(q => st(q.id) === 'solved').length}</b>/${Q.length} solved`;
+  const ws = view === 'ws';
+  for (const id of ['prev', 'next', 'clock', 'runbar']) $(id).hidden = !ws;
+  $('tolist').hidden = !ws;
+  if (ws && cur) {
+    $('runb').hidden = !(cur.type === 'sql' || cur.type === 'py');
+    $('subb').textContent = cur.type === 'open' ? 'Grade with Claude' : 'Submit';
+    $('subb').hidden = cur.type === 'open' && !sample;
+  }
+}
+function renderAll() { renderChips(); renderRows(); renderStats(); renderTop(); }
+function setView(v) {
+  view = v;
+  document.body.classList.toggle('inws', v === 'ws');
+  $('lv').hidden = v !== 'list';
+  $('ws').hidden = v !== 'ws';
+  renderTop();
+  if (v === 'ws') ED.refresh();
+}
+
+// ---------- persistence ----------
+function saveLocal() {
+  try { localStorage.setItem('dsgym.progress', JSON.stringify(P)); localStorage.setItem('dsgym.gen', JSON.stringify(G)); } catch (e) {}
+}
+const setSync = t => { $('sync').textContent = t; };
+function put(path, obj) {
+  if (!db) return;
+  writes[path] = (writes[path] || Promise.resolve()).then(() => db.doc(path).set(obj)).catch(() => setSync('Could not save to your account just now; progress is kept in this browser.'));
+}
+function record(id, patch) {
+  const before = st(id);
+  const next = { ...(P[id] || {}), id, ...patch, t: Date.now() };
+  if (before === 'solved' && patch.s && patch.s !== 'solved') next.s = 'solved';
+  P[id] = next;
+  saveLocal();
+  put(base + '/' + id, next);
+  if (next.s !== before) {
+    renderAll();
+    if (cur?.id === id && view === 'ws' && ltab !== 'hints') { const y = $('lp').scrollTop; renderLeft(); $('lp').scrollTop = y; }
+  }
+}
+async function connect() {
+  const c = self.claude;
+  if (!c?.use) return;
+  c.use('sample').then(s => {
+    if (!s) return;
+    sample = s; document.body.classList.add('ai'); renderTop();
+    if (cur && !results[cur.id] && ctab === 'result') renderConsole();
+  }).catch(() => {});
+  const [d, u] = await Promise.all([c.use('db'), c.use('user')]);
+  if (!d || !u) return;
+  const uid = await u.id();
+  if (!uid) return;
+  const b = 'data/users/' + uid;
+  const timer = setTimeout(() => setSync('Still connecting to your saved progress; for now it is kept in this browser.'), 10000);
+  try {
+    const [ps, gs] = await Promise.all([d.collection(b).get(), d.collection(b + '/lists/gen').get()]);
+    clearTimeout(timer);
+    db = d; base = b;
+    const remote = {};
+    ps.docs.forEach(s => {
+      const v = s.data();
+      if (!v || typeof v.id !== 'string') return;
+      remote[v.id] = v.t || 0;
+      if (!P[v.id] || (v.t || 0) > (P[v.id].t || 0)) P[v.id] = { ...v };
+    });
+    const known = new Set(G.map(g => g.id));
+    gs.docs.forEach(s => { const v = s.data(); if (v && !known.has(v.id) && addGen({ ...v })) G.push({ ...v }); });
+    if (ps.metadata && ps.metadata.fromCache === false) {
+      for (const id in P) if ((P[id].t || 0) > (remote[id] ?? -1)) put(b + '/' + id, P[id]);
+      const rg = new Set(gs.docs.map(s => s.data()?.id));
+      G.forEach(g => { if (!rg.has(g.id)) put(b + '/lists/gen/' + g.id, g); });
+    }
+    saveLocal();
+    setSync('Progress is saved to your account.');
+    renderAll();
+    if (pending && cur?.id !== pending && Q.some(q => q.id === pending)) open(pending);
+  } catch (e) {
+    clearTimeout(timer);
+    setSync('Could not reach your saved progress; it is kept in this browser.');
+  }
+}
+
+// ---------- editor ----------
+let cm = null, ta = null;
+function draftChanged(v, key = 'a') {
+  if (!cur) return;
+  clearTimeout(saveT);
+  const id = cur.id;
+  saveT = setTimeout(() => record(id, { [key]: v }), 1200);
+}
+if (window.CodeMirror) {
+  cm = CodeMirror($('edhost'), {
+    theme: 'gym', lineNumbers: true, indentUnit: 4, tabSize: 4, indentWithTabs: false, matchBrackets: true, autoCloseBrackets: true,
+    extraKeys: {
+      Tab: c => c.somethingSelected() ? c.indentSelection('add') : c.execCommand('insertSoftTab'),
+      'Shift-Tab': 'indentLess',
+      'Ctrl-Enter': () => act('submit'), 'Cmd-Enter': () => act('submit'),
+      "Ctrl-'": () => act('run'), "Cmd-'": () => act('run'),
+      Esc: c => c.getInputField().blur()
+    }
+  });
+  cm.getInputField().setAttribute('aria-label', 'Code editor. Press Escape, then Tab, to leave.');
+  cm.on('change', (c, ch) => { if (ch.origin !== 'setValue') draftChanged(c.getValue()); });
+} else {
+  ta = document.createElement('textarea');
+  ta.className = 'fallback'; ta.spellcheck = false; ta.setAttribute('aria-label', 'Code editor');
+  $('edhost').append(ta);
+  ta.addEventListener('input', () => draftChanged(ta.value));
+  ta.addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); act('submit'); }
+    else if ((e.ctrlKey || e.metaKey) && e.key === "'") { e.preventDefault(); act('run'); }
+    else if (e.key === 'Tab' && !e.shiftKey) { e.preventDefault(); ta.setRangeText('    ', ta.selectionStart, ta.selectionEnd, 'end'); draftChanged(ta.value); }
+  });
+}
+const ED = {
+  get: () => cm ? cm.getValue() : ta.value,
+  set: (v, mode) => { if (cm) { cm.setOption('mode', mode); cm.setValue(v); cm.clearHistory(); } else ta.value = v; },
+  refresh: () => { if (cm) setTimeout(() => cm.refresh(), 0); }
+};
+const isCode = q => q.type === 'sql' || q.type === 'py';
+function value() {
+  if (!cur) return '';
+  if (isCode(cur)) return ED.get();
+  return ($(cur.type === 'num' ? 'ans' : 'prose'))?.value ?? '';
+}
+
+// ---------- workspace ----------
+function open(id, draft, notes) {
   pending = id || '';
-  const q = Q.find(x => x.id === id) || visible()[0] || Q[0];
-  cur = q; t0 = Date.now(); lastRun = 'They have not run it yet.';
+  const q = Q.find(x => x.id === id);
+  if (!q) { setView('list'); return; }
+  cur = q; t0 = Date.now(); ltab = 'desc'; lastRun = 'They have not run it yet.';
   if (location.hash.slice(1) !== q.id) location.hash = q.id;
-  const rec = P[q.id] || {};
-  const code = q.type === 'sql' || q.type === 'py';
-  let h = `<div class="meta"><span>${esc(TNAME[q.topic])}</span><span class="d ${esc(q.diff)}">${esc(q.diff)}</span>${q.gen ? '<span>Written by Claude</span>' : ''}<span id="st">${label(q.id)}</span><span class="clock" id="clock" title="Time on this question">0:00</span></div>
-<h2>${esc(q.title)}</h2><div class="prompt">${md(q.prompt)}</div>`;
-  if (q.type === 'sql') h += `<details class="schema" open><summary>Tables</summary><div class="tables">${TABLES.map(t => `<div><b>${t[0]}</b><br>${esc(t[1])}<br><span class="muted">${esc(t[2])}</span><button type="button" data-act="peek" data-t="${t[0]}">Preview rows</button></div>`).join('')}</div></details>`;
-  if (q.type === 'num') h += `<div class="row"><input id="ans" inputmode="decimal" autocomplete="off" placeholder="e.g. 0.25, 1/4 or 25%" aria-label="Your answer"></div>`;
-  else h += `<textarea class="ed${code ? '' : ' prose'}" id="ed" spellcheck="${!code}" aria-label="Your answer" placeholder="${code ? '' : 'Answer as you would out loud in the interview: structure first, then detail.'}"></textarea>`;
-  const B = (id, t, cls = '') => `<button class="btn ${cls}" type="button" id="${id}">${t}</button>`;
-  h += '<div class="actions">';
-  if (q.type === 'sql') h += B('run', 'Run and check', 'primary');
-  if (q.type === 'py') h += B('run', 'Run tests', 'primary');
-  if (q.type === 'num') h += B('run', 'Check answer', 'primary');
-  if (q.type === 'open') h += B('grade', 'Grade with Claude', 'primary aion') + B('sol', 'Key points') + B('mark', 'Mark as solved');
-  else h += B('hint', 'Hint') + B('nudge', 'Ask Claude for a nudge', 'aion') + B('sol', 'Solution');
-  if (code) h += B('reset', 'Reset') + '<span class="kbd">Ctrl or ⌘ + Enter runs</span>';
-  if (q.type === 'open') h += B('hint', 'Hint');
-  h += '</div><div id="out" aria-live="polite"></div><div id="more"></div>';
-  $('main').innerHTML = h;
-  const ed = $('ed') || $('ans');
-  ed.value = draft ?? rec.a ?? q.starter ?? '';
-  renderList();
+  renderLeft();
+  renderRight(draft, notes);
+  ctab = q.type === 'sql' ? 'tables' : q.type === 'py' ? 'cases' : 'result';
+  renderConsole();
+  setView('ws');
+  renderRows();
   if (q.type === 'sql') loadSql().catch(() => {});
 }
+function renderLeft() {
+  const q = cur, s = st(q.id);
+  const tabs = [['desc', 'Description'], ['hints', 'Hints'], ['sol', q.type === 'open' ? 'Key points' : 'Solution']];
+  $('ltabs').innerHTML = tabs.map(([k, n]) => `<button class="tab" type="button" role="tab" data-lt="${k}" aria-selected="${k === ltab}">${n}</button>`).join('');
+  let h = '';
+  if (ltab === 'desc') {
+    h = `<h1 class="qt">${num(q)}. ${esc(q.title)}</h1><div class="pills"><span class="pill ${DC[q.diff] || ''}">${esc(q.diff)}</span><span class="pill">${esc(TNAME[q.topic])}</span>${s ? `<span class="pill ${s === 'solved' ? 'ok' : 'tried'}">${label(q.id)}</span>` : ''}${q.gen ? '<span class="pill">Written by Claude</span>' : ''}</div><div class="prompt">${md(q.prompt)}</div>`;
+    if (q.type === 'sql') h += '<h3>Tables</h3>' + TABLES.map(t => `<p><code>${t[0]}</code> <span class="muted">${esc(t[2])}</span></p><div class="scroll"><table class="mini"><tr><th>Column</th><th>Type</th></tr>${(COLS[t[0]] || []).map(c => `<tr><td>${esc(c[0])}</td><td>${esc(c[1] || '')}</td></tr>`).join('')}</table></div>`).join('') + '<p class="muted">Preview the rows from the Tables tab in the console.</p>';
+    if (q.type === 'py') {
+      const ex = q.tests.filter(t => t.call).slice(0, 2);
+      if (ex.length) h += ex.map((t, i) => `<h3>Example ${i + 1}</h3><pre class="ex">Input: ${esc(t.call)}\nOutput: ${esc(t.exp)}</pre>`).join('');
+    }
+  } else if (ltab === 'hints') {
+    h = `<h3>Hint</h3>${md(q.hint)}`;
+    if (q.type !== 'open') h += '<div class="aion" style="flex-direction:column;align-items:flex-start;gap:10px;margin-top:8px"><button class="btn" type="button" data-act="nudge" id="nudgeb">Ask Claude for a nudge on your attempt</button><p class="pre" id="nudgeout"></p></div>';
+  } else {
+    if (!revealed.has(q.id) && s !== 'solved') {
+      h = `<p class="muted">Give it a real try first: interviewers care about how you get there.</p><button class="btn" type="button" data-act="reveal">Show ${q.type === 'open' ? 'key points' : 'solution'}</button>`;
+    } else if (q.type === 'sql') h = `<h3>Solution</h3><pre class="code">${esc(q.sol)}</pre>${q.note ? '<p>' + inl(q.note) + '</p>' : ''}`;
+    else if (q.type === 'py') h = `<h3>Solution</h3><pre class="code">${esc(q.sol)}</pre>`;
+    else if (q.type === 'num') h = `<h3>Solution</h3>${md(q.sol)}`;
+    else h = '<h3>Key points a strong answer covers</h3><ul>' + (q.points || []).map(p => '<li>' + inl(p) + '</li>').join('') + '</ul><button class="btn" type="button" data-act="mark">Mark as solved</button>';
+  }
+  $('lp').innerHTML = h;
+}
+function renderRight(draft, notes) {
+  const q = cur, rec = P[q.id] || {}, code = isCode(q);
+  $('lang').textContent = { sql: 'SQLite', py: 'Python 3', num: 'Answer', open: 'Your answer' }[q.type];
+  $('reset').hidden = !code;
+  $('edwrap').hidden = !code;
+  $('alt').hidden = code;
+  if (code) { ED.set(draft ?? rec.a ?? q.starter ?? '', q.type === 'sql' ? 'text/x-sqlite' : 'python'); return; }
+  if (q.type === 'num') {
+    $('alt').innerHTML = '<label for="ans">Your answer</label><input id="ans" inputmode="decimal" autocomplete="off" placeholder="e.g. 0.25, 1/4 or 25%"><p class="muted">Decimals, fractions and percentages all work. Press Enter to submit.</p><label for="notes">Working</label><textarea id="notes" placeholder="Scratch space for your working. Saved with your progress."></textarea>';
+    $('ans').value = draft ?? rec.a ?? '';
+    $('notes').value = notes ?? rec.n ?? '';
+  } else {
+    $('alt').innerHTML = '<label for="prose">Your answer</label><textarea id="prose" placeholder="Answer as you would out loud in the interview: structure first, then detail."></textarea><p class="muted" id="wc"></p>';
+    $('prose').value = draft ?? rec.a ?? '';
+    wordCount();
+  }
+}
+function wordCount() { const p = $('prose'), w = $('wc'); if (p && w) { const n = (p.value.match(/\S+/g) || []).length; w.textContent = n ? `${n} words` : ''; } }
+function defaultResult(q) {
+  if (q.type === 'open') return sample
+    ? '<p class="muted">Write your answer, then press Grade with Claude for a score out of 5 and what to improve.</p>'
+    : '<p class="muted">Claude grading is only available when this page is opened in claude.ai. Compare your answer with the key points, then mark it solved.</p><div class="row" style="margin-top:10px"><button class="btn" type="button" data-act="showkeys">Show key points</button><button class="btn" type="button" data-act="mark">Mark as solved</button></div>';
+  if (q.type === 'num') return '<p class="muted">Submit your answer to check it.</p>';
+  return '<p class="muted">Run executes your code; Submit checks it' + (q.type === 'py' ? ' against every test case' : ' against the expected output') + '. Ctrl or ⌘ + \' runs, Ctrl or ⌘ + Enter submits.</p>';
+}
+function renderConsole() {
+  const q = cur;
+  const tabs = q.type === 'sql' ? [['tables', 'Tables'], ['result', 'Result']] : q.type === 'py' ? [['cases', 'Testcases'], ['result', 'Result']] : [['result', 'Result']];
+  $('ctabs').innerHTML = tabs.map(([k, n]) => `<button class="tab" type="button" role="tab" data-ct="${k}" aria-selected="${k === ctab}">${n}</button>`).join('') +
+    '<span class="sp"></span><button class="btn ghost icon" type="button" id="cmin" aria-label="Collapse or expand the console"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>';
+  let h = '';
+  if (ctab === 'tables') h = '<div class="row">' + TABLES.map(t => `<button class="btn" type="button" data-act="peek" data-tb="${t[0]}">${t[0]}</button>`).join('') + '</div><div id="peek"><p class="muted" style="margin-top:10px">Pick a table to see its first rows.</p></div>';
+  else if (ctab === 'cases') h = '<ul class="cases">' + q.tests.map((t, i) => `<li><b>Case ${i + 1}</b><br>${t.call ? `<code>${esc(t.call)}</code><br><span class="muted">Expected: <code>${esc(t.exp)}</code></span>` : esc(t.name || 'Hidden check')}</li>`).join('') + '</ul><p class="muted" style="margin-top:10px">Run uses the first two cases; Submit uses them all.</p>';
+  else h = results[q.id] || defaultResult(q);
+  $('con').innerHTML = h;
+}
+function setResult(id, html) {
+  results[id] = html;
+  if (cur?.id !== id) return;
+  $('console').classList.remove('min');
+  if (ctab !== 'result') { ctab = 'result'; renderConsole(); } else $('con').innerHTML = html;
+}
 function tick() {
-  const el = $('clock'); if (!el) return;
+  if (view !== 'ws') return;
   const s = Math.floor((Date.now() - t0) / 1000);
-  el.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+  $('clock').textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 }
 setInterval(tick, 1000);
-
-const panel = (html) => `<div class="panel">${html}</div>`;
-function show(where, html) { $(where).innerHTML = html; }
-function value() { return ($('ed') || $('ans'))?.value ?? ''; }
 
 function parseNum(s) {
   s = s.trim().replace(/,/g, '').replace(/\s+/g, '');
@@ -811,78 +1034,85 @@ function parseNum(s) {
   if ((m = s.match(/^(-?\d*\.?\d+)\/(\d*\.?\d+)$/))) return Number(m[1]) / Number(m[2]);
   return s === '' ? NaN : Number(s);
 }
+const busyOn = on => { busy = on; $('runb').disabled = on; $('subb').disabled = on; };
 
-async function run() {
-  const q = cur, code = value();
-  const btn = $('run'); if (btn) btn.disabled = true;
+async function act(kind) {
+  if (busy || !cur || view !== 'ws') return;
+  const q = cur;
+  if (q.type === 'open') { if (kind === 'submit') grade(); return; }
+  if (q.type === 'num') kind = 'submit';
+  busyOn(true);
+  setResult(q.id, '<p class="muted">Running…</p>');
   try {
     if (q.type === 'num') {
-      const x = parseNum(code);
-      if (!Number.isFinite(x)) { show('out', panel('<p class="verdict bad">Enter a number</p><p class="muted">Decimals, fractions like 1/6 and percentages like 16.7% all work.</p>')); return; }
+      const code = value(), x = parseNum(code);
+      if (!Number.isFinite(x)) { setResult(q.id, '<p class="verdict bad">Enter a number</p><p class="muted">Decimals, fractions like 1/6 and percentages like 16.7% all work.</p>'); return; }
       const ok = Math.abs(x - q.ans) <= q.tol;
       lastRun = `They answered ${code}, which is ${ok ? 'correct' : 'incorrect'}.`;
       record(q.id, { a: code, s: ok ? 'solved' : 'tried' });
-      show('out', panel(ok ? '<p class="verdict ok">Correct</p><p class="muted">Open the solution to compare your working.</p>' : '<p class="verdict bad">Not quite</p><p class="muted">Try again, or open the hint.</p>'));
+      setResult(q.id, ok ? '<p class="verdict ok">Accepted</p><p class="muted">Open the Solution tab to compare your working.</p>' : '<p class="verdict bad">Wrong Answer</p><p class="muted">Try again, or open the Hints tab.</p>');
       return;
     }
+    const code = ED.get();
+    if (!code.trim()) { setResult(q.id, '<p class="muted">Write some code first.</p>'); return; }
     if (q.type === 'sql') {
-      if (!code.trim()) { show('out', panel('<p class="muted">Write a query first.</p>')); return; }
-      show('out', panel('<p class="muted">Loading the SQL engine (1.3 MB)…</p>'));
+      setResult(q.id, '<p class="muted">Loading the SQL engine (1.3 MB)…</p>');
       const SQL = await loadSql();
+      const t = performance.now();
       let u;
       try { u = runSql(SQL, code); }
       catch (e) {
         lastRun = 'SQLite error: ' + e.message;
         record(q.id, { a: code, s: 'tried' });
-        show('out', panel(`<p class="verdict bad">Error</p><pre class="code">${esc(e.message)}</pre>`)); return;
+        setResult(q.id, `<p class="verdict bad">Runtime Error</p><pre class="code pre">${esc(e.message)}</pre>`); return;
+      }
+      const ms = Math.max(1, Math.round(performance.now() - t));
+      if (kind === 'run') {
+        lastRun = 'They ran the query without submitting. First rows: ' + JSON.stringify(u.values.slice(0, 5));
+        record(q.id, { a: code, s: 'tried' });
+        setResult(q.id, `<p class="verdict">Output</p><p class="muted">Ran in ${ms} ms · ${u.values.length} row${u.values.length === 1 ? '' : 's'}. Submit to check it.</p><div class="box">${tbl(u)}</div>`);
+        return;
       }
       const r = runSql(SQL, q.sol);
       const msg = compare(u, r, q.ord);
-      lastRun = msg ? 'Query ran. Problem: ' + msg + ' Their first rows: ' + JSON.stringify(u.values.slice(0, 5)) : 'Correct.';
+      lastRun = msg ? 'Submitted. Problem: ' + msg + ' Their first rows: ' + JSON.stringify(u.values.slice(0, 5)) : 'Correct.';
       record(q.id, { a: code, s: msg ? 'tried' : 'solved' });
-      show('out', panel(`<p class="verdict ${msg ? 'bad' : 'ok'}">${msg ? 'Not yet' : 'Correct'}</p>${msg ? `<p>${esc(msg)}</p>` : ''}<h3>Your output</h3>${tbl(u)}${msg ? `<details><summary>Expected output</summary>${tbl(r)}</details>` : ''}`));
+      setResult(q.id, msg
+        ? `<p class="verdict bad">Wrong Answer</p><p>${esc(msg)}</p><div class="cmp"><div class="box"><h4>Your output</h4>${tbl(u)}</div><div class="box"><h4>Expected</h4>${tbl(r)}</div></div>`
+        : `<p class="verdict ok">Accepted</p><p class="muted">Runtime ${ms} ms · all ${u.values.length} row${u.values.length === 1 ? '' : 's'} match.</p>${q.note ? '<p>' + inl(q.note) + '</p>' : ''}<div class="box">${tbl(u)}</div>`);
       return;
     }
-    if (q.type === 'py') {
-      const started = Date.now();
-      const say = t => show('out', panel(`<p class="muted">${esc(t)} <span id="secs"></span></p>`));
-      const iv = setInterval(() => { const e = $('secs'); if (e) e.textContent = Math.round((Date.now() - started) / 1000) + ' s'; }, 1000);
-      let r;
-      try { r = await runPy(code, q.tests, q.pandas, say); } finally { clearInterval(iv); }
-      const pass = !r.err && r.res.length > 0 && r.res.every(x => x[1]);
-      lastRun = r.err ? 'Python error: ' + r.err : r.res.map(x => (x[1] ? 'PASS ' : 'FAIL ') + x[0] + (x[2] ? ' — ' + x[2] : '')).join('\n');
-      record(q.id, { a: code, s: pass ? 'solved' : 'tried' });
-      const n = r.res.filter(x => x[1]).length;
-      show('out', panel(
-        (r.err ? `<p class="verdict bad">Error</p><pre class="code">${esc(r.err)}</pre>` :
-        `<p class="verdict ${pass ? 'ok' : 'bad'}">${pass ? `All ${r.res.length} tests passed` : `${n} of ${r.res.length} tests passed`}</p><ul class="tests">${r.res.map(x => `<li><span class="${x[1] ? 'ok' : 'bad'}">${x[1] ? '✓' : '✗'}</span><span><code>${esc(x[0])}</code>${x[2] ? `<br><span class="bad">${esc(x[2])}</span>` : ''}</span></li>`).join('')}</ul>`) +
-        (r.out.trim() ? `<h3>Printed output</h3><pre class="code">${esc(r.out)}</pre>` : '')));
-    }
+    const tests = kind === 'run' ? q.tests.slice(0, 2) : q.tests;
+    const started = Date.now();
+    let msg = '';
+    const paint = () => setResult(q.id, `<p class="muted">${esc(msg)} ${Math.round((Date.now() - started) / 1000)} s</p>`);
+    const iv = setInterval(paint, 1000);
+    let r;
+    try { r = await runPy(code, tests, q.pandas, s => { msg = s; paint(); }); } finally { clearInterval(iv); }
+    const n = r.res.filter(x => x[1]).length, all = !r.err && r.res.length > 0 && n === r.res.length;
+    lastRun = (kind === 'run' ? 'Ran the sample cases. ' : 'Submitted. ') + (r.err ? 'Python error: ' + r.err : r.res.map(x => (x[1] ? 'PASS ' : 'FAIL ') + x[0] + (x[2] ? ' — ' + x[2] : '')).join('\n'));
+    record(q.id, { a: code, s: kind === 'submit' && all ? 'solved' : 'tried' });
+    const head = r.err ? '<p class="verdict bad">Runtime Error</p>' : kind === 'run'
+      ? `<p class="verdict ${all ? 'ok' : 'bad'}">${all ? 'Sample cases passed' : 'Sample cases failed'}</p><p class="muted">${n} / ${r.res.length} passed. Submit to run every case.</p>`
+      : `<p class="verdict ${all ? 'ok' : 'bad'}">${all ? 'Accepted' : 'Wrong Answer'}</p><p class="muted">${n} / ${r.res.length} testcases passed</p>`;
+    setResult(q.id, head + (r.err ? `<pre class="code pre">${esc(r.err)}</pre>` :
+      '<ul class="cases">' + r.res.map((x, i) => `<li><b class="${x[1] ? 'ok' : 'bad'}">${x[1] ? 'Passed' : 'Failed'}</b> · Case ${i + 1}<br><code>${esc(x[0])}</code>${x[2] ? `<br><span class="bad">${esc(x[2])}</span>` : ''}</li>`).join('') + '</ul>') +
+      (r.out.trim() ? `<div class="box"><h4>Stdout</h4><pre class="pre" style="margin:0">${esc(r.out)}</pre></div>` : ''));
   } catch (e) {
-    show('out', panel(`<p class="verdict bad">Something went wrong</p><p>${esc(e.message || e)}</p><p class="muted">Check your connection and try again.</p>`));
-  } finally { if (btn) btn.disabled = false; }
+    setResult(q.id, `<p class="verdict bad">Something went wrong</p><p>${esc(e.message || e)}</p><p class="muted">Check your connection and try again.</p>`);
+  } finally { busyOn(false); }
 }
 
-function solution() {
-  const q = cur;
-  let h = '<h3>' + (q.type === 'open' ? 'Key points a strong answer covers' : 'Solution') + '</h3>';
-  if (q.type === 'sql') h += `<pre class="code">${esc(q.sol)}</pre>${q.note ? '<p>' + inl(q.note) + '</p>' : ''}`;
-  else if (q.type === 'py') h += `<pre class="code">${esc(q.sol)}</pre>`;
-  else if (q.type === 'num') h += md(q.sol);
-  else h += '<ul>' + (q.points || []).map(p => '<li>' + inl(p) + '</li>').join('') + '</ul>';
-  show('more', panel(h));
+function aiError(e, put) {
+  if (e?.code === 'not_granted') { sample = null; document.body.classList.remove('ai'); renderTop(); put('<p class="muted">Claude feedback was not allowed on this page, so it is hidden.</p>'); return; }
+  put(`<p class="bad">${e?.code === 'rate_limited' ? 'Claude is busy right now. Try again in a minute.' : 'Claude could not answer: ' + esc(e?.message || 'unknown error')}</p>`);
 }
-
-function aiError(e, where) {
-  if (e?.code === 'not_granted') { sample = null; document.body.classList.remove('ai'); show(where, panel('<p class="muted">Claude feedback was not allowed on this page, so it is hidden.</p>')); return; }
-  show(where, panel(`<p class="bad">${e?.code === 'rate_limited' ? 'Claude is busy right now. Try again in a minute.' : 'Claude could not answer: ' + esc(e?.message || 'unknown error')}</p>`));
-}
-
 async function nudge() {
-  if (!sample) return;
-  const q = cur, btn = $('nudge');
-  btn.disabled = true;
-  show('more', panel('<h3>Claude\'s nudge</h3><p class="pre" id="nudgetext">Thinking…</p>'));
+  if (!sample || !cur) return;
+  const q = cur, btn = $('nudgeb');
+  if (btn) btn.disabled = true;
+  const out = () => $('nudgeout');
+  if (out()) out().textContent = 'Thinking…';
   const prompt = `You are a friendly data science interview coach. A candidate is practising this ${TNAME[q.topic]} question and wants a nudge.
 
 Question: ${q.title}
@@ -891,24 +1121,23 @@ ${q.type === 'sql' ? '\nSchema (SQLite):\n' + SCHEMA_TEXT + '\n' : ''}
 Their current attempt:
 ${value() || '(empty)'}
 
-What happened when they ran it:
+What happened when they last ran it:
 ${lastRun}
 
 Give a short nudge of 2 to 5 sentences: name the specific mistake or the next step. Do not write the full solution. Plain text only, no headings or markdown.`;
   try {
-    const r = await sample(prompt, { onText: ({ text }) => { const el = $('nudgetext'); if (el) el.textContent = text; } });
-    const el = $('nudgetext'); if (el) el.textContent = r.text;
-  } catch (e) { aiError(e, 'more'); }
-  finally { btn.disabled = false; }
+    const r = await sample(prompt, { onText: ({ text }) => { if (cur === q && out()) out().textContent = text; } });
+    if (cur === q && out()) out().textContent = r.text;
+  } catch (e) { aiError(e, h => { if (cur === q && out()) out().innerHTML = h; }); }
+  finally { if (btn) btn.disabled = false; }
 }
-
 async function grade() {
-  if (!sample) return;
-  const q = cur, ans = value().trim(), btn = $('grade');
-  if (ans.length < 40) { show('out', panel('<p class="muted">Write a fuller answer first; a few sentences at least.</p>')); return; }
-  btn.disabled = true;
+  if (!sample || !cur || busy) return;
+  const q = cur, ans = value().trim();
+  if (ans.length < 40) { setResult(q.id, '<p class="muted">Write a fuller answer first; a few sentences at least.</p>'); return; }
+  busyOn(true);
   record(q.id, { a: ans, s: 'tried' });
-  show('out', panel('<p class="muted">Claude is reading your answer…</p>'));
+  setResult(q.id, '<p class="muted">Claude is reading your answer…</p>');
   const prompt = `You are a senior data scientist interviewing a candidate at a large tech company. Grade their answer to this interview question strictly but fairly.
 
 Question: ${q.prompt}
@@ -927,23 +1156,23 @@ Return only JSON: {"score": integer 1 to 5 where 5 is a strong-hire answer, "ver
     const sc = Math.max(1, Math.min(5, Math.round(Number(j?.score) || 1)));
     const L = a => Array.isArray(a) && a.length ? '<ul>' + a.slice(0, 8).map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>' : '<p class="muted">None.</p>';
     record(q.id, { a: ans, s: sc >= 4 ? 'solved' : 'tried', sc });
-    show('out', panel(`<p class="verdict ${sc >= 4 ? 'ok' : 'bad'}">Score ${sc} / 5</p><p>${esc(j?.verdict)}</p><h3>Covered well</h3>${L(j?.covered)}<h3>Missing</h3>${L(j?.missing)}<h3>Make it interview-ready</h3><p>${esc(j?.next)}</p><p class="muted">A score of 4 or 5 marks the question solved.</p>`));
-  } catch (e) { aiError(e, 'out'); }
-  finally { btn.disabled = false; }
+    setResult(q.id, `<p class="verdict ${sc >= 4 ? 'ok' : 'bad'}">Score ${sc} / 5</p><p>${esc(j?.verdict)}</p><h3>Covered well</h3>${L(j?.covered)}<h3>Missing</h3>${L(j?.missing)}<h3>Make it interview-ready</h3><p>${esc(j?.next)}</p><p class="muted">A score of 4 or 5 marks the problem solved.</p>`);
+  } catch (e) { aiError(e, h => setResult(q.id, h)); }
+  finally { busyOn(false); }
 }
-
 async function peek(t) {
-  show('out', panel('<p class="muted">Loading the SQL engine…</p>'));
-  try { const SQL = await loadSql(); show('out', panel(`<h3>First rows of ${esc(t)}</h3>${tbl(runSql(SQL, `SELECT * FROM ${t} LIMIT 6`))}`)); }
-  catch (e) { show('out', panel(`<p class="bad">${esc(e.message)}</p>`)); }
+  const el = () => $('peek');
+  if (el()) el().innerHTML = '<p class="muted" style="margin-top:10px">Loading the SQL engine…</p>';
+  try { const SQL = await loadSql(); if (el()) el().innerHTML = `<div class="box"><h4>First rows of ${esc(t)}</h4>${tbl(runSql(SQL, `SELECT * FROM ${t} LIMIT 6`))}</div>`; }
+  catch (e) { if (el()) el().innerHTML = `<p class="bad">${esc(e.message)}</p>`; }
 }
 
-// ---------- new questions from Claude ----------
+// ---------- new problems from Claude ----------
 async function generate() {
   if (!sample) return;
-  const t = topic === 'all' ? (cur?.topic || 'sql') : topic, diff = $('gdiff').value, btn = $('gen');
+  const t = topic === 'all' ? 'sql' : topic, diff = $('gdiff').value, btn = $('gen');
   btn.disabled = true;
-  $('genmsg').textContent = `Writing a new ${diff.toLowerCase()} ${TNAME[t]} question…`;
+  $('genmsg').textContent = `Writing a new ${diff.toLowerCase()} ${TNAME[t]} problem…`;
   const titles = Q.filter(q => q.topic === t).map(q => q.title).join('; ');
   const head = `Write one new ${diff} data science interview question for the topic "${TNAME[t]}", in the style asked at large tech companies. It must differ from these existing questions: ${titles}.\n\nReturn only JSON with these fields: `;
   const spec = {
@@ -957,7 +1186,7 @@ async function generate() {
     let q = null, err = '';
     for (let tries = 0; tries < 2 && !q; tries++) {
       const j = await sample.json(head + (spec[t] || spec.open) + (err ? `\n\nYour previous attempt failed: ${err}. Fix it.` : ''), { modelTier: 'complex' });
-      const g = { id: 'gen-' + Date.now().toString(36), topic: t, type, gen: true, title: String(j?.title || 'New question').slice(0, 120), diff: ['Easy', 'Medium', 'Hard'].includes(j?.difficulty) ? j.difficulty : diff, prompt: String(j?.prompt || ''), hint: String(j?.hint || '') };
+      const g = { id: 'gen-' + Date.now().toString(36), topic: t, type, gen: true, title: String(j?.title || 'New problem').slice(0, 120), diff: ['Easy', 'Medium', 'Hard'].includes(j?.difficulty) ? j.difficulty : diff, prompt: String(j?.prompt || ''), hint: String(j?.hint || '') };
       if (!g.prompt) { err = 'the prompt was empty'; continue; }
       if (type === 'sql') {
         g.sol = String(j.solution_sql || ''); g.ord = !!j.ordered; g.note = String(j.note || '');
@@ -979,67 +1208,97 @@ async function generate() {
       }
       q = g;
     }
-    if (!q) throw new Error('Claude\'s question did not pass checks (' + err + '). Try again.');
+    if (!q) throw new Error('Claude\'s problem did not pass checks (' + err + '). Try again.');
     G.push(q); addGen(q); saveLocal(); put(base + '/lists/gen/' + q.id, q);
-    $('genmsg').textContent = 'Added "' + q.title + '". Questions written by Claude are checked automatically, but may be less polished.';
+    $('genmsg').textContent = 'Added "' + q.title + '". Problems written by Claude are checked automatically, but may be less polished.';
     renderAll(); open(q.id);
   } catch (e) {
-    if (e?.code) { aiError(e, 'out'); $('genmsg').textContent = ''; }
-    else $('genmsg').textContent = e.message || 'Could not write a question.';
+    $('genmsg').textContent = e?.code === 'rate_limited' ? 'Claude is busy right now. Try again in a minute.' : e?.code === 'not_granted' ? 'Claude was not allowed on this page.' : (e.message || 'Could not write a problem.');
   } finally { btn.disabled = false; }
 }
 
 // ---------- events ----------
-$('topics').addEventListener('click', e => { const b = e.target.closest('button[data-t]'); if (!b) return; topic = b.dataset.t; renderTopics(); renderList(); });
-$('list').addEventListener('click', e => { const b = e.target.closest('button[data-id]'); if (b) open(b.dataset.id); });
-$('search').addEventListener('input', renderList);
-$('filter').addEventListener('change', renderList);
-$('random').addEventListener('click', () => {
-  const pool = visible().filter(q => st(q.id) !== 'solved' && q !== cur);
+function step(d) {
+  let list = visible(), i = list.indexOf(cur);
+  if (i < 0) { list = Q; i = Q.indexOf(cur); }
+  open(list[(i + d + list.length) % list.length].id);
+}
+function pick() {
+  const pool = (view === 'list' ? visible() : Q).filter(q => st(q.id) !== 'solved' && q !== cur);
   if (pool.length) open(pool[Math.floor(Math.random() * pool.length)].id);
   else $('genmsg').textContent = 'Nothing unsolved here. Nice work.';
-});
+}
+const goList = () => { setView('list'); if (location.hash.slice(1) !== 'problems') location.hash = 'problems'; renderRows(); };
+$('home').addEventListener('click', goList);
+$('tolist').addEventListener('click', goList);
+$('prev').addEventListener('click', () => step(-1));
+$('next').addEventListener('click', () => step(1));
+$('pick').addEventListener('click', pick);
+$('runb').addEventListener('click', () => act('run'));
+$('subb').addEventListener('click', () => act('submit'));
 $('gen').addEventListener('click', generate);
-$('main').addEventListener('click', e => {
-  const b = e.target.closest('button'); if (!b) return;
-  const a = b.dataset.act || b.id;
-  if (a === 'run') run();
-  else if (a === 'hint') show('more', panel('<h3>Hint</h3>' + md(cur.hint)));
-  else if (a === 'sol') solution();
-  else if (a === 'reset') { $('ed').value = cur.starter || ''; record(cur.id, { a: $('ed').value }); }
-  else if (a === 'mark') { record(cur.id, { a: value(), s: 'solved' }); }
-  else if (a === 'nudge') nudge();
-  else if (a === 'grade') grade();
-  else if (a === 'peek') peek(b.dataset.t);
-});
-$('main').addEventListener('input', e => {
-  if (!e.target.matches('#ed,#ans')) return;
-  clearTimeout(saveT);
-  const id = cur.id, v = e.target.value;
-  saveT = setTimeout(() => record(id, { a: v }), 1200);
-});
-$('main').addEventListener('keydown', e => {
-  const t = e.target;
-  if (t.id === 'ans' && e.key === 'Enter') { e.preventDefault(); run(); return; }
-  if (t.id !== 'ed') return;
-  if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); cur.type === 'open' ? grade() : run(); return; }
-  if (e.key === 'Tab' && !e.shiftKey && cur.type !== 'open') {
-    e.preventDefault();
-    const s = t.selectionStart, en = t.selectionEnd;
-    t.setRangeText('    ', s, en, 'end');
-    t.dispatchEvent(new Event('input', { bubbles: true }));
+$('search').addEventListener('input', renderRows);
+$('fdiff').addEventListener('change', renderRows);
+$('fstat').addEventListener('change', renderRows);
+$('reset').addEventListener('click', () => { if (!cur || !isCode(cur)) return; ED.set(cur.starter || '', cur.type === 'sql' ? 'text/x-sqlite' : 'python'); record(cur.id, { a: ED.get() }); });
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-t],[data-lt],[data-ct],[data-act],#cmin');
+  if (!b) return;
+  if (b.dataset.t) { topic = b.dataset.t; renderChips(); renderRows(); }
+  else if (b.dataset.lt) { ltab = b.dataset.lt; renderLeft(); $('lp').scrollTop = 0; }
+  else if (b.dataset.ct) { ctab = b.dataset.ct; $('console').classList.remove('min'); renderConsole(); }
+  else if (b.id === 'cmin') { $('console').classList.toggle('min'); ED.refresh(); }
+  else {
+    const a = b.dataset.act;
+    if (a === 'reveal') { revealed.add(cur.id); renderLeft(); }
+    else if (a === 'showkeys') { revealed.add(cur.id); ltab = 'sol'; renderLeft(); }
+    else if (a === 'mark') { record(cur.id, { a: value(), s: 'solved' }); setResult(cur.id, '<p class="verdict ok">Marked as solved</p>'); }
+    else if (a === 'nudge') nudge();
+    else if (a === 'peek') peek(b.dataset.tb);
   }
 });
-addEventListener('hashchange', () => { const id = location.hash.slice(1); if (id && id !== cur?.id && Q.some(q => q.id === id)) open(id); });
-addEventListener('claude:export', e => e.detail.setRows('#list', Q.map(q => ({ Topic: TNAME[q.topic], Question: q.title, Difficulty: q.diff, Status: label(q.id) || 'Not started', Prompt: q.prompt }))));
+$('alt').addEventListener('input', e => {
+  if (e.target.id === 'notes') draftChanged(e.target.value, 'n');
+  else if (e.target.id === 'ans' || e.target.id === 'prose') { draftChanged(e.target.value); wordCount(); }
+});
+$('alt').addEventListener('keydown', e => {
+  if (e.target.id === 'ans' && e.key === 'Enter') { e.preventDefault(); act('submit'); }
+  if (e.target.id === 'prose' && (e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); act('submit'); }
+});
+
+const split = $('split'), gut = $('gutter');
+let sv = 44;
+try { sv = Number(localStorage.getItem('dsgym.split')) || 44; } catch (e) {}
+function setSplit(v, save) {
+  sv = Math.min(75, Math.max(25, v));
+  split.style.setProperty('--split', sv + '%');
+  if (save) { try { localStorage.setItem('dsgym.split', String(Math.round(sv))); } catch (e) {} ED.refresh(); }
+}
+setSplit(sv);
+gut.addEventListener('pointerdown', e => { gut.setPointerCapture(e.pointerId); gut.classList.add('drag'); });
+gut.addEventListener('pointermove', e => { if (!gut.hasPointerCapture(e.pointerId)) return; const r = split.getBoundingClientRect(); setSplit((e.clientX - r.left) / r.width * 100); });
+gut.addEventListener('pointerup', e => { gut.releasePointerCapture(e.pointerId); gut.classList.remove('drag'); setSplit(sv, true); });
+gut.addEventListener('keydown', e => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); setSplit(sv + (e.key === 'ArrowLeft' ? -3 : 3), true); } });
+const ro = new ResizeObserver(() => ED.refresh());
+ro.observe($('edwrap'));
+
+addEventListener('hashchange', () => {
+  const h = location.hash.slice(1);
+  if (!h || h === 'problems') { if (view !== 'list') setView('list'); renderRows(); }
+  else if ((h !== cur?.id || view !== 'ws') && Q.some(q => q.id === h)) open(h);
+});
+addEventListener('claude:export', e => e.detail.setRows('#rows', Q.map(q => ({ Number: num(q), Problem: q.title, Topic: TNAME[q.topic], Difficulty: q.diff, Status: label(q.id) || 'Not started', Prompt: q.prompt }))));
 
 const hot = self.claude?.hot;
-hot?.snapshot?.(() => ({ cur: cur?.id || '', draft: cur ? value() : null }));
+hot?.snapshot?.(() => ({ view, cur: cur?.id || '', draft: cur ? value() : null, notes: $('notes')?.value ?? null }));
 function start(d) {
   d = d || {};
   renderAll();
-  const want = location.hash.slice(1) || d.cur || '';
-  open(want, d.cur && d.cur === want && typeof d.draft === 'string' ? d.draft : undefined);
+  const h = location.hash.slice(1), has = id => id && Q.some(q => q.id === id);
+  const str = v => typeof v === 'string' ? v : undefined;
+  if (has(h)) open(h, d.cur === h ? str(d.draft) : undefined, d.cur === h ? str(d.notes) : undefined);
+  else if (!h && d.view === 'ws' && has(d.cur)) open(d.cur, str(d.draft), str(d.notes));
+  else { pending = h && h !== 'problems' ? h : ''; setView('list'); }
   connect().catch(() => {});
 }
 hot?.ready ? hot.ready(start) : start(hot?.data ?? {});
