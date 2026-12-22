@@ -44,18 +44,73 @@ INSERT INTO employees VALUES
 CREATE TABLE ab_test(user_id INTEGER, variant TEXT, converted INTEGER);
 INSERT INTO ab_test VALUES
 (1,'control',1),(2,'treatment',1),(3,'control',0),(4,'treatment',1),(5,'control',0),(6,'treatment',0),
-(7,'control',1),(8,'treatment',1),(9,'control',0),(10,'treatment',1),(11,'control',0),(12,'treatment',0);`;
+(7,'control',1),(8,'treatment',1),(9,'control',0),(10,'treatment',1),(11,'control',0),(12,'treatment',0);
+CREATE TABLE friend_requests(sender_id INTEGER, receiver_id INTEGER, sent_date TEXT, accepted_date TEXT);
+INSERT INTO friend_requests VALUES
+(1,2,'2024-03-01','2024-03-01'),(1,3,'2024-03-01','2024-03-02'),(2,3,'2024-03-01',NULL),(4,1,'2024-03-01','2024-03-03'),
+(5,6,'2024-03-01',NULL),(7,1,'2024-03-01','2024-03-01'),(2,5,'2024-03-02','2024-03-02'),(1,5,'2024-03-02','2024-03-04'),
+(3,7,'2024-03-02',NULL),(8,2,'2024-03-02','2024-03-05'),(9,1,'2024-03-02',NULL),(2,7,'2024-03-03','2024-03-03'),
+(3,2,'2024-03-03','2024-03-04'),(6,10,'2024-03-03','2024-03-06'),(10,11,'2024-03-03',NULL),(5,6,'2024-03-03',NULL),
+(4,8,'2024-03-04','2024-03-04'),(11,4,'2024-03-04',NULL),(6,5,'2024-03-04','2024-03-05'),(1,7,'2024-03-04','2024-03-04'),
+(1,6,'2024-03-04',NULL),(3,9,'2024-03-04','2024-03-07');
+CREATE TABLE events(user_id INTEGER, event_time TEXT, event_type TEXT);
+INSERT INTO events VALUES
+(1,'2024-03-01 09:00:00','view'),(1,'2024-03-01 09:10:00','search'),(1,'2024-03-01 09:25:00','add_to_cart'),
+(1,'2024-03-01 09:54:00','purchase'),(1,'2024-03-01 14:00:00','view'),(1,'2024-03-01 14:20:00','view'),
+(2,'2024-03-01 10:00:00','search'),(2,'2024-03-01 10:05:00','view'),(2,'2024-03-01 10:40:00','add_to_cart'),
+(2,'2024-03-02 08:00:00','purchase'),
+(3,'2024-03-02 20:00:00','view'),(3,'2024-03-02 20:15:00','add_to_cart'),(3,'2024-03-04 21:00:00','purchase'),
+(4,'2024-03-01 11:00:00','add_to_cart'),(4,'2024-03-01 11:05:00','purchase'),(4,'2024-03-03 16:00:00','view'),
+(5,'2024-03-02 12:00:00','view'),(5,'2024-03-02 12:20:00','view'),(5,'2024-03-02 12:45:00','view'),
+(5,'2024-03-02 13:10:00','search'),
+(6,'2024-03-03 08:50:00','view'),(6,'2024-03-03 09:00:00','purchase'),
+(7,'2024-03-01 18:00:00','view'),(7,'2024-03-01 18:10:00','add_to_cart'),(7,'2024-03-01 18:10:00','add_to_cart'),
+(7,'2024-03-01 18:30:00','purchase'),(7,'2024-03-04 07:00:00','view'),(7,'2024-03-04 07:45:00','view'),
+(8,'2024-03-02 15:00:00','view'),(8,'2024-03-02 15:20:00','add_to_cart'),(8,'2024-03-03 09:00:00','view'),
+(8,'2024-03-03 09:10:00','add_to_cart'),(8,'2024-03-03 09:30:00','purchase'),
+(9,'2024-03-04 22:50:00','view'),(9,'2024-03-04 23:15:00','add_to_cart'),(9,'2024-03-04 23:40:00','add_to_cart'),
+(9,'2024-03-05 00:05:00','view'),
+(10,'2024-03-05 10:00:00','search'),(10,'2024-03-05 10:29:00','search'),(10,'2024-03-05 11:00:00','view');
+CREATE TABLE products(product_id INTEGER PRIMARY KEY, name TEXT, category TEXT, price REAL);
+INSERT INTO products VALUES
+(1,'Phone case','Accessories',15.00),(2,'Charging cable','Accessories',10.00),(3,'Screen wipes','Accessories',5.50),
+(4,'Earbuds','Audio',60.00),(5,'Speaker','Audio',45.00),(6,'Desk lamp','Home',25.00),(7,'Coffee grinder','Home',50.00),
+(8,'Smartwatch','Wearables',150.00),(9,'Fitness band','Wearables',40.00),(10,'Tripod','Accessories',35.00);
+CREATE TABLE order_items(order_id INTEGER, product_id INTEGER, quantity INTEGER);
+INSERT INTO order_items VALUES
+(101,4,1),(101,6,1),(101,1,1),(101,2,2),(102,9,1),(102,1,1),(102,6,1),(103,9,1),(103,3,1),(104,8,1),(104,7,1),
+(105,1,1),(105,5,1),(106,8,1),(107,1,2),(108,5,1),(108,7,1),(109,8,1),(109,4,1),(110,1,1),(110,2,1),(110,7,1),
+(111,4,1),(112,8,2),(113,1,1),(113,6,1),(114,4,1),(114,2,1),(114,1,1),(115,2,2),(116,5,1),(116,9,1),(116,1,1),
+(116,2,1),(116,2,2),(117,1,1),(117,9,1),(118,4,1),(118,9,1),(118,2,1),(119,5,2),(120,5,1),(120,2,2),
+(121,5,1),(122,1,1),(122,2,1),(122,5,1);
+CREATE TABLE plan_changes(user_id INTEGER, plan TEXT, changed_at TEXT);
+INSERT INTO plan_changes VALUES
+(1,'free','2024-01-03 10:00:00'),(1,'plus','2024-01-20 09:30:00'),(1,'pro','2024-02-15 18:00:00'),
+(2,'free','2024-01-05 12:00:00'),(2,'pro','2024-01-06 08:00:00'),(2,'plus','2024-03-01 07:45:00'),(2,'plus','2024-03-01 07:45:00'),
+(3,'free','2024-01-05 15:00:00'),
+(4,'free','2024-01-10 09:00:00'),(4,'plus','2024-01-11 09:00:00'),(4,'cancelled','2024-02-11 09:00:00'),
+(5,'free','2024-01-12 11:00:00'),(5,'plus','2024-02-01 13:00:00'),(5,'plus','2024-02-01 13:00:00'),(5,'free','2024-03-02 08:00:00'),
+(6,'free','2024-01-15 20:00:00'),(6,'pro','2024-03-05 21:00:00'),
+(7,'plus','2024-01-20 10:00:00'),(7,'cancelled','2024-02-20 10:00:00'),(7,'plus','2024-03-10 10:00:00'),
+(8,'free','2024-02-01 09:00:00'),(8,'plus','2024-02-01 09:30:00'),
+(9,'free','2024-02-03 16:00:00'),
+(10,'pro','2024-02-07 14:00:00'),(10,'pro','2024-02-07 14:00:00');`;
 
 const TABLES = [
   ['users', 'user_id, name, country, signup_date, channel', '12 users; channel is organic, paid or referral'],
   ['orders', 'order_id, user_id, order_date, amount, status', '22 orders; status is completed or cancelled'],
   ['logins', 'user_id, login_date', 'one row per user per day they logged in'],
   ['employees', 'emp_id, name, dept, salary, manager_id', 'manager_id is NULL for the top manager'],
-  ['ab_test', 'user_id, variant, converted', 'variant is control or treatment; converted is 0 or 1']
+  ['ab_test', 'user_id, variant, converted', 'variant is control or treatment; converted is 0 or 1'],
+  ['friend_requests', 'sender_id, receiver_id, sent_date, accepted_date', 'one row per request sent; accepted_date is NULL if not accepted; a pair can appear more than once'],
+  ['events', 'user_id, event_time, event_type', 'app events; event_time is YYYY-MM-DD HH:MM:SS; event_type is view, search, add_to_cart or purchase'],
+  ['products', 'product_id, name, category, price', '10 products; category is Accessories, Audio, Home or Wearables'],
+  ['order_items', 'order_id, product_id, quantity', 'lines of each order in orders; quantity × price adds up to the order amount; a product can appear on two lines of one order'],
+  ['plan_changes', 'user_id, plan, changed_at', 'log of subscription plan changes; plan is free, plus, pro or cancelled; changed_at is YYYY-MM-DD HH:MM:SS']
 ];
 const SCHEMA_TEXT = TABLES.map(t => `${t[0]}(${t[1]}) -- ${t[2]}`).join('\n') + '\nDates are TEXT in YYYY-MM-DD format.';
 
-const TOPICS = [['all', 'All'], ['sql', 'SQL'], ['python', 'Python & pandas'], ['prob', 'Probability & stats'], ['ab', 'Experiments'], ['product', 'Product sense'], ['ml', 'Machine learning']];
+const TOPICS = [['all', 'All'], ['sql', 'SQL'], ['python', 'Python & pandas'], ['prob', 'Probability & stats'], ['ab', 'Experiments & causal inference'], ['product', 'Product sense'], ['ml', 'Machine learning']];
 const TNAME = Object.fromEntries(TOPICS);
 
 const Q = [
@@ -206,6 +261,340 @@ SELECT DISTINCT user_id
 FROM g
 GROUP BY user_id, grp
 HAVING COUNT(*) >= 3;`},
+{topic:'sql', type:'sql', id:'sql-friend-acceptance-by-day', title:'Friend-request acceptance rate by day', diff:'Easy',
+ prompt:'On a social network, each row of `friend_requests` is one request sent. For each day on which requests were sent, return the share of that day\'s requests that have been accepted (on any later date), as a fraction between 0 and 1 rounded to 2 decimals. Count every row as a request, repeats included.\n\nColumns: `sent_date`, `acceptance_rate`. Sort by sent_date.',
+ hint:'Group by `sent_date`; `COUNT(accepted_date)` counts only the non-NULL values.', ord:true,
+ note:'Group by the day a request was sent, not the day it was accepted, or late acceptances land in the wrong day\'s rate.',
+ sol:`SELECT sent_date,
+       ROUND(1.0 * COUNT(accepted_date) / COUNT(*), 2) AS acceptance_rate
+FROM friend_requests
+GROUP BY sent_date
+ORDER BY sent_date;`},
+{topic:'sql', type:'sql', id:'sql-share-with-a-friend', title:'Share of users with a friend', diff:'Easy',
+ prompt:'Two users are friends when a request between them, in either direction, has been accepted. What percentage of **all** users have at least one friend?\n\nReturn one column, `pct_with_friend`: a percentage rounded to 2 decimals.',
+ hint:'Collect every user on either side of an accepted request, then divide by the number of rows in `users`.', ord:false,
+ note:'The denominator is every user, not just those who appear in `friend_requests`: users who never sent or received a request still count.',
+ sol:`WITH f AS (
+  SELECT sender_id AS user_id FROM friend_requests WHERE accepted_date IS NOT NULL
+  UNION
+  SELECT receiver_id FROM friend_requests WHERE accepted_date IS NOT NULL
+)
+SELECT ROUND(100.0 * (SELECT COUNT(*) FROM f) / (SELECT COUNT(*) FROM users), 2)
+       AS pct_with_friend;`},
+{topic:'sql', type:'sql', id:'sql-most-friends', title:'User with the most friends', diff:'Medium',
+ prompt:'Two users are friends when a request between them, in either direction, has been accepted. Find the user or users with the most friends. Count each friend once, even if the pair has more than one accepted request, and return everyone tied for the top.\n\nColumns: `user_id`, `friends`. Any order.',
+ hint:'Stack both directions of the accepted requests so every user–friend pair appears once, then count per user.', ord:false,
+ note:'`UNION ALL` counts a pair twice when both users sent a request that was accepted; `UNION` removes the duplicate. `LIMIT 1` would drop ties.',
+ sol:`WITH pairs AS (
+  SELECT sender_id AS user_id, receiver_id AS friend_id
+  FROM friend_requests WHERE accepted_date IS NOT NULL
+  UNION
+  SELECT receiver_id, sender_id
+  FROM friend_requests WHERE accepted_date IS NOT NULL
+), c AS (
+  SELECT user_id, COUNT(*) AS friends FROM pairs GROUP BY user_id
+)
+SELECT user_id, friends
+FROM c
+WHERE friends = (SELECT MAX(friends) FROM c);`},
+{topic:'sql', type:'sql', id:'sql-mutual-friends', title:'Mutual friends of two users', diff:'Medium',
+ prompt:'Two users are friends when a request between them, in either direction, has been accepted. Find the mutual friends of users 1 and 2: the users who are friends with both of them.\n\nColumns: `user_id`, `name`, one row per mutual friend. Any order.',
+ hint:'Build a two-column list of friendships in both directions, then keep users paired with user 1 and also with user 2.', ord:false,
+ note:'Friendship has no direction, so look in both columns, and deduplicate, since repeated requests can list the same pair twice.',
+ sol:`WITH f AS (
+  SELECT sender_id AS a, receiver_id AS b FROM friend_requests WHERE accepted_date IS NOT NULL
+  UNION
+  SELECT receiver_id, sender_id FROM friend_requests WHERE accepted_date IS NOT NULL
+)
+SELECT u.user_id, u.name
+FROM users u
+WHERE u.user_id IN (SELECT b FROM f WHERE a = 1)
+  AND u.user_id IN (SELECT b FROM f WHERE a = 2);`},
+{topic:'sql', type:'sql', id:'sql-ordered-funnel', title:'Funnel conversion with steps in order', diff:'Hard',
+ prompt:'An online marketplace logs app events in `events`. A user reaches each funnel step only in order:\n\n- **viewed**: has at least one `view`\n- **carted**: has an `add_to_cart` later than their first `view`\n- **purchased**: has a `purchase` later than their first such `add_to_cart`\n\nSo a cart before any view, or a purchase with no qualifying cart before it, does not move a user forward.\n\nReturn one row with columns `viewed`, `carted`, `purchased` (numbers of users), `view_to_cart` (carted ÷ viewed) and `cart_to_purchase` (purchased ÷ carted), the two rates as fractions rounded to 2 decimals.',
+ hint:'Find each user\'s first view time, then their first cart after it, then check for a purchase after that cart.', ord:false,
+ note:'Counting users who ever did each event ignores order: a user who added to cart before viewing, or bought without a cart, is not a funnel conversion.',
+ sol:`WITH v AS (
+  SELECT user_id, MIN(event_time) AS t
+  FROM events
+  WHERE event_type = 'view'
+  GROUP BY user_id
+), c AS (
+  SELECT v.user_id, MIN(e.event_time) AS t
+  FROM v
+  JOIN events e
+    ON e.user_id = v.user_id AND e.event_type = 'add_to_cart' AND e.event_time > v.t
+  GROUP BY v.user_id
+), p AS (
+  SELECT DISTINCT c.user_id
+  FROM c
+  JOIN events e
+    ON e.user_id = c.user_id AND e.event_type = 'purchase' AND e.event_time > c.t
+)
+SELECT (SELECT COUNT(*) FROM v) AS viewed,
+       (SELECT COUNT(*) FROM c) AS carted,
+       (SELECT COUNT(*) FROM p) AS purchased,
+       ROUND(1.0 * (SELECT COUNT(*) FROM c) / (SELECT COUNT(*) FROM v), 2) AS view_to_cart,
+       ROUND(1.0 * (SELECT COUNT(*) FROM p) / (SELECT COUNT(*) FROM c), 2) AS cart_to_purchase;`},
+{topic:'sql', type:'sql', id:'sql-sessions', title:'Sessions with a 30-minute timeout', diff:'Hard',
+ prompt:'Split each user\'s `events` into sessions. A session starts at a user\'s first event, and a new one starts whenever more than 30 minutes have passed since that user\'s previous event. A session\'s length is the time from its first event to its last, so a session with one event lasts 0 minutes.\n\nFor each user with events, return their number of sessions and their average session length in minutes, rounded to 1 decimal.\n\nColumns: `user_id`, `sessions`, `avg_session_minutes`. Any order.',
+ hint:'Use `LAG` to get the gap since the previous event, flag gaps over 30 minutes as session starts, and a running `SUM` of the flags numbers the sessions.', ord:false,
+ note:'A running sum of "new session" flags is the standard sessionisation trick, and unlike grouping by date it keeps a session that crosses midnight together.',
+ sol:`WITH g AS (
+  SELECT user_id, event_time,
+         (julianday(event_time)
+          - julianday(LAG(event_time) OVER (PARTITION BY user_id ORDER BY event_time))) * 1440 AS gap
+  FROM events
+), s AS (
+  SELECT user_id, event_time,
+         SUM(CASE WHEN gap IS NULL OR gap > 30 THEN 1 ELSE 0 END)
+           OVER (PARTITION BY user_id ORDER BY event_time ROWS UNBOUNDED PRECEDING) AS session_id
+  FROM g
+), l AS (
+  SELECT user_id, session_id,
+         (julianday(MAX(event_time)) - julianday(MIN(event_time))) * 1440 AS minutes
+  FROM s
+  GROUP BY user_id, session_id
+)
+SELECT user_id, COUNT(*) AS sessions, ROUND(AVG(minutes), 1) AS avg_session_minutes
+FROM l
+GROUP BY user_id;`},
+{topic:'sql', type:'sql', id:'sql-cart-without-purchase', title:'Carts not followed by a purchase', diff:'Medium',
+ prompt:'Find users who had at least one `add_to_cart` event that was **not** followed by a `purchase` from the same user within 24 hours, that is, no purchase later than the cart event and at most 24 hours after it.\n\nColumns: `user_id`. Any order.',
+ hint:'For each cart event, use `NOT EXISTS` to look for a purchase by the same user inside the 24-hour window after it.', ord:false,
+ note:'Checking whether the user ever purchased is the trap: a purchase two days later does not rescue a cart that was abandoned within the window.',
+ sol:`SELECT DISTINCT c.user_id
+FROM events c
+WHERE c.event_type = 'add_to_cart'
+  AND NOT EXISTS (
+    SELECT 1
+    FROM events p
+    WHERE p.user_id = c.user_id
+      AND p.event_type = 'purchase'
+      AND p.event_time > c.event_time
+      AND p.event_time <= datetime(c.event_time, '+1 day')
+  );`},
+{topic:'sql', type:'sql', id:'sql-median-by-country', title:'Median order value without a median function', diff:'Hard',
+ prompt:'Compute the median amount of **completed** orders for each buyer country, without a median function. With an even number of orders, the median is the average of the two middle amounts.\n\nColumns: `country`, `median_amount`. Any order.',
+ hint:'Number each country\'s amounts in order with `ROW_NUMBER()`, count them with `COUNT(*) OVER (PARTITION BY …)`, and keep the one or two middle rows.', ord:false,
+ note:'Keeping rows where `rn BETWEEN cnt / 2.0 AND cnt / 2.0 + 1` leaves one middle row for an odd count and two for an even count, so their `AVG` is the median either way.',
+ sol:`WITH r AS (
+  SELECT u.country, o.amount,
+         ROW_NUMBER() OVER (PARTITION BY u.country ORDER BY o.amount) AS rn,
+         COUNT(*) OVER (PARTITION BY u.country) AS cnt
+  FROM orders o
+  JOIN users u ON u.user_id = o.user_id
+  WHERE o.status = 'completed'
+)
+SELECT country, AVG(amount) AS median_amount
+FROM r
+WHERE rn BETWEEN cnt / 2.0 AND cnt / 2.0 + 1
+GROUP BY country;`},
+{topic:'sql', type:'sql', id:'sql-dau-mau', title:'DAU/MAU stickiness', diff:'Medium',
+ prompt:'Stickiness is average DAU divided by MAU. For each month in `logins`, compute:\n\n- **average DAU**: the mean number of users who logged in per day, over **every calendar day** of the month (a day with no logins counts as 0)\n- **MAU**: the number of distinct users who logged in at least once that month\n\nColumns: `month` (text like `2024-01`), `stickiness_pct` (average DAU ÷ MAU as a percentage, rounded to 2 decimals). Sort by month.',
+ hint:'With one row per user per day, a month\'s login rows divided by the number of days in that month is its average DAU.', ord:true,
+ note:'Averaging DAU over only the days that had logins overstates stickiness; agree on which days count before you compute it.',
+ sol:`WITH m AS (
+  SELECT strftime('%Y-%m', login_date) AS month,
+         COUNT(*) AS user_days,
+         COUNT(DISTINCT user_id) AS mau
+  FROM logins
+  GROUP BY 1
+)
+SELECT month,
+       ROUND(100.0 * user_days
+             / CAST(strftime('%d', date(month || '-01', '+1 month', '-1 day')) AS INTEGER)
+             / mau, 2) AS stickiness_pct
+FROM m
+ORDER BY month;`},
+{topic:'sql', type:'sql', id:'sql-rolling-7-day', title:'7-day rolling average with missing days', diff:'Hard',
+ prompt:'For each day from 2024-03-01 to 2024-03-15, compute the 7-day rolling average of daily completed revenue: the mean over that day and the 6 days before it. A day with no completed orders counts as 0 revenue and is still one of the 7 days.\n\nColumns: `day`, `rolling_avg` (rounded to 2 decimals). Sort by day.',
+ hint:'Generate every date with a recursive CTE, `LEFT JOIN` daily revenue onto it, then average over `ROWS BETWEEN 6 PRECEDING AND CURRENT ROW`.', ord:true,
+ note:'A window over only the days that had orders reaches back more than 7 calendar days; a date spine fixes that, and it must start 6 days early so the first windows are full.',
+ sol:`WITH RECURSIVE days(day) AS (
+  SELECT '2024-02-24'
+  UNION ALL
+  SELECT date(day, '+1 day') FROM days WHERE day < '2024-03-15'
+), rev AS (
+  SELECT order_date, SUM(amount) AS revenue
+  FROM orders
+  WHERE status = 'completed'
+  GROUP BY order_date
+), r AS (
+  SELECT d.day,
+         AVG(COALESCE(rev.revenue, 0))
+           OVER (ORDER BY d.day ROWS BETWEEN 6 PRECEDING AND CURRENT ROW) AS rolling_avg
+  FROM days d
+  LEFT JOIN rev ON rev.order_date = d.day
+)
+SELECT day, ROUND(rolling_avg, 2) AS rolling_avg
+FROM r
+WHERE day >= '2024-03-01'
+ORDER BY day;`},
+{topic:'sql', type:'sql', id:'sql-cohort-retention', title:'Monthly cohort retention', diff:'Medium',
+ prompt:'Group users into cohorts by signup month. A user is active in a month if they placed at least one **completed** order in it. For each cohort and each month from its signup month to March 2024, return how many of the cohort were active, and that number as a percentage of the cohort\'s size (everyone who signed up that month, buyers or not).\n\nColumns: `cohort_month` (like `2024-01`), `month_number` (0 for the signup month, 1 for the next, and so on), `active_users`, `retention_pct` (rounded to 2 decimals). Sort by cohort_month, then month_number.',
+ hint:'Turn each date into `year * 12 + month` so month_number is a subtraction, then count distinct users per cohort and month_number.', ord:true,
+ note:'Divide by the full cohort size, not by users who ever ordered, and count distinct users, because one user can order several times in a month.',
+ sol:`WITH c AS (
+  SELECT user_id, strftime('%Y-%m', signup_date) AS cohort_month,
+         strftime('%Y', signup_date) * 12 + strftime('%m', signup_date) AS m0
+  FROM users
+), a AS (
+  SELECT DISTINCT c.cohort_month, c.user_id,
+         strftime('%Y', o.order_date) * 12 + strftime('%m', o.order_date) - c.m0 AS month_number
+  FROM c
+  JOIN orders o ON o.user_id = c.user_id AND o.status = 'completed'
+)
+SELECT cohort_month, month_number, COUNT(*) AS active_users,
+       ROUND(100.0 * COUNT(*)
+             / (SELECT COUNT(*) FROM c WHERE c.cohort_month = a.cohort_month), 2) AS retention_pct
+FROM a
+GROUP BY cohort_month, month_number
+ORDER BY cohort_month, month_number;`},
+{topic:'sql', type:'sql', id:'sql-new-retained-resurrected', title:'New, retained and resurrected buyers', diff:'Hard',
+ prompt:'Call a user active in a month if they placed at least one **completed** order in it. Classify each active user in each month:\n\n- **new**: the month of their first completed order\n- **retained**: they were also active in the previous calendar month\n- **resurrected**: not new, and not active in the previous calendar month\n\nColumns: `month` (like `2024-01`), `new_users`, `retained_users`, `resurrected_users`. One row per month with completed orders. Sort by month.',
+ hint:'Reduce to one row per user per active month, then compare each month with the user\'s first active month and with their previous active month from `LAG`.', ord:true,
+ note:'Cancelled orders are not activity: a cancelled order in the gap month would wrongly turn a resurrected user into a retained one.',
+ sol:`WITH a AS (
+  SELECT DISTINCT user_id,
+         strftime('%Y-%m', order_date) AS month,
+         strftime('%Y', order_date) * 12 + strftime('%m', order_date) AS m
+  FROM orders
+  WHERE status = 'completed'
+), l AS (
+  SELECT user_id, month, m,
+         MIN(m) OVER (PARTITION BY user_id) AS first_m,
+         LAG(m) OVER (PARTITION BY user_id ORDER BY m) AS prev_m
+  FROM a
+)
+SELECT month,
+       SUM(CASE WHEN m = first_m THEN 1 ELSE 0 END) AS new_users,
+       SUM(CASE WHEN prev_m = m - 1 THEN 1 ELSE 0 END) AS retained_users,
+       SUM(CASE WHEN m > first_m AND prev_m < m - 1 THEN 1 ELSE 0 END) AS resurrected_users
+FROM l
+GROUP BY month
+ORDER BY month;`},
+{topic:'sql', type:'sql', id:'sql-bought-together', title:'Products bought together', diff:'Medium',
+ prompt:'Using `order_items` and `products`, find pairs of different products that appear together in at least 3 **completed** orders. Count an order once per pair, even if a product appears on more than one line of it.\n\nColumns: `product_a`, `product_b` (product names; `product_a` is the one with the smaller `product_id`), `orders`. Any order.',
+ hint:'Self-join `order_items` on `order_id` with `a.product_id < b.product_id`, then count distinct orders per pair.', ord:false,
+ note:'`a.product_id < b.product_id` keeps each pair once and drops self-pairs; `COUNT(DISTINCT order_id)` stops a repeated line from counting an order twice.',
+ sol:`SELECT pa.name AS product_a, pb.name AS product_b, COUNT(DISTINCT a.order_id) AS orders
+FROM order_items a
+JOIN order_items b ON b.order_id = a.order_id AND a.product_id < b.product_id
+JOIN orders o ON o.order_id = a.order_id
+JOIN products pa ON pa.product_id = a.product_id
+JOIN products pb ON pb.product_id = b.product_id
+WHERE o.status = 'completed'
+GROUP BY a.product_id, b.product_id
+HAVING COUNT(DISTINCT a.order_id) >= 3;`},
+{topic:'sql', type:'sql', id:'sql-category-pivot', title:'Monthly revenue by category, pivoted', diff:'Easy',
+ prompt:'Show revenue from **completed** orders by month, with one column per product category. A line\'s revenue is `quantity × price`.\n\nColumns: `month` (like `2024-01`), `accessories`, `audio`, `home`, `wearables`, each rounded to 2 decimals and 0 when the category had no sales that month. Sort by month.',
+ hint:'Join `orders`, `order_items` and `products`, group by month and write one `SUM(CASE WHEN category = … THEN … ELSE 0 END)` per category.', ord:true,
+ note:'Leave out `ELSE 0` and a category with no sales in a month comes out NULL instead of 0.',
+ sol:`SELECT strftime('%Y-%m', o.order_date) AS month,
+       ROUND(SUM(CASE WHEN p.category = 'Accessories' THEN i.quantity * p.price ELSE 0 END), 2) AS accessories,
+       ROUND(SUM(CASE WHEN p.category = 'Audio' THEN i.quantity * p.price ELSE 0 END), 2) AS audio,
+       ROUND(SUM(CASE WHEN p.category = 'Home' THEN i.quantity * p.price ELSE 0 END), 2) AS home,
+       ROUND(SUM(CASE WHEN p.category = 'Wearables' THEN i.quantity * p.price ELSE 0 END), 2) AS wearables
+FROM orders o
+JOIN order_items i ON i.order_id = o.order_id
+JOIN products p ON p.product_id = i.product_id
+WHERE o.status = 'completed'
+GROUP BY month
+ORDER BY month;`},
+{topic:'sql', type:'sql', id:'sql-current-plan', title:'Users by current plan', diff:'Easy',
+ prompt:'`plan_changes` logs every change to a user\'s subscription plan, and a sync bug wrote some rows twice. A user\'s current plan is the plan on their most recent change. For users with at least one change, count how many are currently on each plan, `cancelled` included.\n\nColumns: `plan`, `users`. Any order.',
+ hint:'Keep each user\'s latest row with `ROW_NUMBER()` partitioned by user and ordered by `changed_at` descending, then group by plan.', ord:false,
+ note:'Joining back to `MAX(changed_at)` returns both copies of a duplicated latest row; `ROW_NUMBER()` keeps exactly one row per user.',
+ sol:`WITH r AS (
+  SELECT user_id, plan,
+         ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY changed_at DESC) AS rn
+  FROM plan_changes
+)
+SELECT plan, COUNT(*) AS users
+FROM r
+WHERE rn = 1
+GROUP BY plan;`},
+{topic:'sql', type:'sql', id:'sql-orders-histogram', title:'Histogram of orders per user', diff:'Easy',
+ prompt:'Build a histogram of users by their number of **completed** orders. Users with no completed orders go in the 0 bucket. List only the counts that at least one user has.\n\nColumns: `orders`, `users`. Sort by orders.',
+ hint:'Count completed orders per user with a `LEFT JOIN` from `users`, then group by that count.', ord:true,
+ note:'Put `status = \'completed\'` in the `ON` clause: in `WHERE` it removes the NULL rows of users without orders, and the 0 bucket disappears.',
+ sol:`WITH c AS (
+  SELECT u.user_id, COUNT(o.order_id) AS orders
+  FROM users u
+  LEFT JOIN orders o ON o.user_id = u.user_id AND o.status = 'completed'
+  GROUP BY u.user_id
+)
+SELECT orders, COUNT(*) AS users
+FROM c
+GROUP BY orders
+ORDER BY orders;`},
+{topic:'sql', type:'sql', id:'sql-pareto-buyers', title:'Top buyers making half of revenue', diff:'Hard',
+ prompt:'Rank buyers by their total **completed** spend, highest first. Return the smallest group of top buyers whose combined spend is at least 50% of all completed revenue.\n\nColumns: `user_id`, `spend`, `cumulative_pct` (the running share of all completed revenue up to and including this buyer, as a percentage rounded to 2 decimals). Sort by spend, highest first.',
+ hint:'A running `SUM` over spend in descending order gives the cumulative share; decide whether a buyer is needed by looking at the total before them.', ord:true,
+ note:'Filtering on `cumulative_pct <= 50` drops the buyer who takes the total past half; keep a row when the running total before it is still under 50%.',
+ sol:`WITH s AS (
+  SELECT user_id, SUM(amount) AS spend
+  FROM orders
+  WHERE status = 'completed'
+  GROUP BY user_id
+), c AS (
+  SELECT user_id, spend,
+         SUM(spend) OVER (ORDER BY spend DESC ROWS UNBOUNDED PRECEDING) AS running,
+         SUM(spend) OVER () AS total
+  FROM s
+)
+SELECT user_id, spend, ROUND(100.0 * running / total, 2) AS cumulative_pct
+FROM c
+WHERE running - spend < 0.5 * total
+ORDER BY spend DESC;`},
+{topic:'sql', type:'sql', id:'sql-first-to-second-order', title:'Days from first to second purchase', diff:'Medium',
+ prompt:'For each user with at least two **completed** orders, return the number of days between their first and second completed orders.\n\nColumns: `user_id`, `days_between` (a whole number). Any order.',
+ hint:'Number each user\'s completed orders by date, or use `LEAD`, and subtract the dates with `julianday`.', ord:false,
+ note:'Drop cancelled orders before numbering: otherwise a cancelled order can become a user\'s first purchase and stretch the gap.',
+ sol:`WITH r AS (
+  SELECT user_id, order_date,
+         ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY order_date) AS rn
+  FROM orders
+  WHERE status = 'completed'
+)
+SELECT a.user_id,
+       CAST(julianday(b.order_date) - julianday(a.order_date) AS INTEGER) AS days_between
+FROM r a
+JOIN r b ON b.user_id = a.user_id AND b.rn = 2
+WHERE a.rn = 1;`},
+{topic:'sql', type:'sql', id:'sql-team-size', title:'Everyone under each manager', diff:'Medium',
+ prompt:'For every employee who manages anyone, count everyone in their reporting tree: their direct reports, those people\'s reports, and so on down.\n\nColumns: `name`, `team_size`. Any order.',
+ hint:'A recursive CTE that starts from every (manager, direct report) pair and keeps following `manager_id` downwards lists every (manager, report) pair.', ord:false,
+ note:'Hierarchies of unknown depth need `WITH RECURSIVE`; a fixed number of self-joins breaks as soon as the organisation gets one level deeper.',
+ sol:`WITH RECURSIVE t(manager_id, emp_id) AS (
+  SELECT manager_id, emp_id FROM employees WHERE manager_id IS NOT NULL
+  UNION ALL
+  SELECT t.manager_id, e.emp_id
+  FROM t
+  JOIN employees e ON e.manager_id = t.emp_id
+)
+SELECT m.name, COUNT(*) AS team_size
+FROM t
+JOIN employees m ON m.emp_id = t.manager_id
+GROUP BY m.emp_id;`},
+{topic:'sql', type:'sql', id:'sql-ab-revenue-lift', title:'Revenue per user and lift by variant', diff:'Medium',
+ prompt:'Users in `ab_test` were randomised into control and treatment. A variant\'s revenue per user is its users\' total **completed** order revenue divided by **all** users assigned to it, including those who never ordered.\n\nReturn one row: `control_rpu` and `treatment_rpu` (each rounded to 2 decimals), and `lift_pct`, the relative change of treatment over control as a percentage rounded to 2 decimals, computed from the unrounded values.',
+ hint:'Total each assigned user\'s completed revenue with a `LEFT JOIN` from `ab_test`, count no orders as 0, average by variant, then put the variants side by side.', ord:false,
+ note:'Dividing by buyers or by orders instead of assigned users changes the metric, and only the assigned-user version keeps the comparison randomised.',
+ sol:`WITH u AS (
+  SELECT a.user_id, a.variant, COALESCE(SUM(o.amount), 0) AS revenue
+  FROM ab_test a
+  LEFT JOIN orders o ON o.user_id = a.user_id AND o.status = 'completed'
+  GROUP BY a.user_id, a.variant
+), v AS (
+  SELECT AVG(CASE WHEN variant = 'control' THEN revenue END) AS c,
+         AVG(CASE WHEN variant = 'treatment' THEN revenue END) AS t
+  FROM u
+)
+SELECT ROUND(c, 2) AS control_rpu, ROUND(t, 2) AS treatment_rpu,
+       ROUND(100.0 * (t - c) / c, 2) AS lift_pct
+FROM v;`},
 // ---------- Python ----------
 {topic:'python', type:'py', id:'py-moving-average', title:'Moving average', diff:'Easy',
  prompt:'Write `moving_average(nums, k)` that returns a list with the average of every window of `k` consecutive numbers.\n\nReturn an empty list when `k` is larger than the list. Aim for O(n) time.',
@@ -327,6 +716,320 @@ def fill_by_group(df):
     out["temp"] = out["temp"].fillna(out.groupby("city")["temp"].transform("mean"))
     return out
 `},
+{topic:'python', type:'py', id:'py-precision-recall-at-k', title:'Precision and recall at k', diff:'Easy',
+ prompt:'A recommender shows each user a ranked list of items. Write `precision_recall_at_k(recommended, relevant, k)` that returns a tuple `(precision, recall)` for one user.\n\n- `recommended` is a list of distinct item ids, best first.\n- `relevant` is a set of the item ids the user actually engaged with.\n- **Precision@k** is the number of relevant items among the first `k` recommended, divided by `k`. Divide by `k` even when fewer than `k` items were recommended.\n- **Recall@k** is that same count divided by the number of relevant items, or `0.0` when `relevant` is empty.\n\n`k` is at least 1. Do not round.',
+ hint:'Slice the first `k` recommendations and count how many of them are in the set.',
+ starter:`def precision_recall_at_k(recommended, relevant, k):
+    # your code here
+    pass
+`,
+ tests:[{call:'precision_recall_at_k([5, 3, 9, 1, 7], {3, 7, 8}, 3)', exp:'(1/3, 1/3)'},{call:'precision_recall_at_k([5, 3, 9, 1, 7], {3, 7, 8}, 5)', exp:'(0.4, 2/3)'},{call:'precision_recall_at_k([1, 2], {1, 2, 3}, 4)', exp:'(0.5, 2/3)'},{call:'precision_recall_at_k([4], set(), 1)', exp:'(0.0, 0.0)'}],
+ sol:`def precision_recall_at_k(recommended, relevant, k):
+    hits = sum(1 for item in recommended[:k] if item in relevant)
+    precision = hits / k
+    recall = hits / len(relevant) if relevant else 0.0
+    return (precision, recall)
+`},
+{topic:'python', type:'py', id:'py-watch-time', title:'Total distinct watch time', diff:'Easy',
+ prompt:'A video streaming service records the parts of a video a viewer watched as `(start, end)` pairs of whole seconds, meaning seconds `start` up to but not including `end`, with `start < end`. Viewers rewind and skip, so pairs can overlap, nest or touch, and they arrive in any order.\n\nWrite `watch_time(intervals)` that returns, as an int, the number of distinct seconds of the video the viewer saw. An empty list gives `0`.\n\nTimes can be very large, so do not expand pairs into individual seconds.',
+ hint:'Sort by start, then walk through the pairs extending the current merged block, and add its length when the next pair starts after it ends.',
+ starter:`def watch_time(intervals):
+    # your code here
+    pass
+`,
+ tests:[{call:'watch_time([(0, 10), (5, 15), (20, 25)])', exp:'20'},{call:'watch_time([(30, 40), (0, 10), (10, 20), (12, 18)])', exp:'30'},{call:'watch_time([(0, 100), (10, 20), (50, 60)])', exp:'100'},{call:'watch_time([])', exp:'0'},{call:'watch_time([(0, 10**12), (5, 10**12 + 7), (2, 3)])', exp:'10**12 + 7'}],
+ sol:`def watch_time(intervals):
+    total = 0
+    cur_start = cur_end = None
+    for start, end in sorted(intervals):
+        if cur_end is None or start > cur_end:
+            if cur_end is not None:
+                total += cur_end - cur_start
+            cur_start, cur_end = start, end
+        else:
+            cur_end = max(cur_end, end)
+    if cur_end is not None:
+        total += cur_end - cur_start
+    return total
+`},
+{topic:'python', type:'py', id:'py-welch-t', title:'Welch\'s t statistic', diff:'Medium',
+ prompt:'Write `welch_t(a, b)` that compares the means of two samples without assuming equal variances. Return a tuple `(t, df)`:\n\n- `t` is the mean of `a` minus the mean of `b`, divided by the standard error `sqrt(var_a / n_a + var_b / n_b)`, where `var` is the sample variance (divide by n − 1).\n- `df` is the Welch–Satterthwaite degrees of freedom: `(var_a / n_a + var_b / n_b) ** 2` divided by `(var_a / n_a) ** 2 / (n_a - 1) + (var_b / n_b) ** 2 / (n_b - 1)`.\n\nUse only the standard library and do not round. Each sample has at least two values, and at least one sample has non-zero variance.',
+ hint:'Compute each sample\'s mean, sample variance and `var / n` first; both outputs are built from the two `var / n` terms.',
+ starter:`import math
+
+def welch_t(a, b):
+    # your code here
+    pass
+`,
+ tests:[{call:'welch_t([1, 2, 3, 4, 5], [2, 4, 6, 8, 10])', exp:'(-1.8973665961, 5.8823529412)'},{call:'welch_t([10, 12, 14], [4, 6, 8])', exp:'(3.6742346142, 4.0)'},{call:'welch_t([5, 5, 5, 5], [1, 2, 3])', exp:'(5.1961524227, 2.0)'},{call:'welch_t([2.5, 3.1, 4.0, 3.3, 2.9, 3.8], [4.2, 5.0, 3.9, 4.8])', exp:'(-3.5165597127, 7.0206372361)'}],
+ sol:`import math
+
+def welch_t(a, b):
+    def mean_var(x):
+        m = sum(x) / len(x)
+        return m, sum((v - m) ** 2 for v in x) / (len(x) - 1)
+    ma, va = mean_var(a)
+    mb, vb = mean_var(b)
+    sa, sb = va / len(a), vb / len(b)
+    t = (ma - mb) / math.sqrt(sa + sb)
+    df = (sa + sb) ** 2 / (sa ** 2 / (len(a) - 1) + sb ** 2 / (len(b) - 1))
+    return (t, df)
+`},
+{topic:'python', type:'py', id:'py-ndcg-at-k', title:'NDCG at k', diff:'Medium',
+ prompt:'A search engine returns a ranked list of results, and raters have graded some items. Write `ndcg_at_k(ranked, relevance, k)`.\n\n- `ranked` is a list of distinct item ids, best first.\n- `relevance` is a dict from item id to a non-negative grade. Items missing from the dict have grade 0.\n- **DCG@k** is the sum over the first `k` positions of `grade / log2(position + 1)`, with positions counted from 1. Use the grade itself as the gain. If `ranked` has fewer than `k` items, the missing positions add nothing.\n- **IDCG@k** is the DCG@k of the best possible ordering: the `k` largest grades in `relevance`, in descending order. Graded items that were not retrieved still count here.\n\nReturn DCG@k divided by IDCG@k as a float, not rounded, or `0.0` when IDCG@k is 0.',
+ hint:'Write one helper that turns a list of grades into a DCG, then call it on the retrieved grades and on the sorted grades.',
+ starter:`import math
+
+def ndcg_at_k(ranked, relevance, k):
+    # your code here
+    pass
+`,
+ tests:[{call:'ndcg_at_k(["a", "b", "c"], {"a": 3, "b": 2, "c": 3}, 3)', exp:'0.9777813616'},{call:'ndcg_at_k(["x", "a", "b"], {"a": 1, "b": 1}, 2)', exp:'0.3868528072'},{call:'ndcg_at_k(["a"], {"a": 1, "z": 2}, 2)', exp:'0.3800937667'},{call:'ndcg_at_k(["b", "a"], {"a": 2, "b": 2}, 5)', exp:'1.0'},{call:'ndcg_at_k(["p", "q"], {"q": 0}, 2)', exp:'0.0'}],
+ sol:`import math
+
+def ndcg_at_k(ranked, relevance, k):
+    def dcg(grades):
+        return sum(g / math.log2(i + 2) for i, g in enumerate(grades[:k]))
+    actual = dcg([relevance.get(item, 0) for item in ranked])
+    ideal = dcg(sorted(relevance.values(), reverse=True))
+    return actual / ideal if ideal > 0 else 0.0
+`},
+{topic:'python', type:'py', id:'py-running-variance', title:'Running mean and variance in one pass', diff:'Medium',
+ prompt:'Values arrive one at a time from a stream too large to keep. Write `running_stats(stream)` that returns a list with one tuple `(mean, variance)` per value: the mean and sample variance (divide by n − 1) of all values seen so far. The variance is `0.0` after the first value, and an empty stream gives `[]`.\n\nRead the values in a single pass and keep only a few running numbers, not the values themselves. Values can be around 10^9, where the shortcut of a running sum and a running sum of squares loses too much precision: results are not rounded and must be within 1e-6.',
+ hint:'Keep the count, the mean and the running sum of squared deviations (Welford\'s method), and update all three from each new value\'s distance to the current mean.',
+ starter:`def running_stats(stream):
+    # your code here
+    pass
+`,
+ tests:[{call:'running_stats([2, 4, 9])', exp:'[(2.0, 0.0), (3.0, 2.0), (5.0, 13.0)]'},{call:'running_stats([1e9 + 4, 1e9 + 7, 1e9 + 13, 1e9 + 16])', exp:'[(1000000004.0, 0.0), (1000000005.5, 4.5), (1000000008.0, 21.0), (1000000010.0, 30.0)]'},{call:'running_stats([])', exp:'[]'},{call:'running_stats([-1, 1, -1, 1])', exp:'[(-1.0, 0.0), (0.0, 2.0), (-1/3, 4/3), (0.0, 4/3)]'}],
+ sol:`def running_stats(stream):
+    n = 0
+    mean = 0.0
+    m2 = 0.0
+    out = []
+    for x in stream:
+        n += 1
+        delta = x - mean
+        mean += delta / n
+        m2 += delta * (x - mean)
+        out.append((mean, m2 / (n - 1) if n > 1 else 0.0))
+    return out
+`},
+{topic:'python', type:'py', id:'py-sessionise', title:'Split events into sessions', diff:'Medium',
+ prompt:'A video streaming service logs events as `(user_id, ts)` tuples, where `user_id` is a string and `ts` is a whole number of seconds. The list is sorted by `ts`, and different users\' events are interleaved.\n\nWrite `sessionise(events, gap)`. An event starts a new session for its user when more than `gap` seconds have passed since that user\'s previous event; a difference of exactly `gap` stays in the same session.\n\nReturn a list of `(user_id, start_ts, end_ts, n_events)` tuples, one per session, sorted by `user_id` and then `start_ts`. An empty list gives `[]`.',
+ hint:'Keep a dict from each user to their open session, and close it when that user\'s next event is too far away.',
+ starter:`def sessionise(events, gap):
+    # your code here
+    pass
+`,
+ tests:[{call:'sessionise([("u1", 0), ("u2", 10), ("u1", 100), ("u1", 2000), ("u2", 2100), ("u1", 2200)], 1800)', exp:'[("u1", 0, 100, 2), ("u1", 2000, 2200, 2), ("u2", 10, 10, 1), ("u2", 2100, 2100, 1)]'},{call:'sessionise([("a", 0), ("a", 30), ("a", 61)], 30)', exp:'[("a", 0, 30, 2), ("a", 61, 61, 1)]'},{call:'sessionise([], 60)', exp:'[]'},{call:'sessionise([("b", 5), ("a", 5), ("b", 5)], 0)', exp:'[("a", 5, 5, 1), ("b", 5, 5, 2)]'}],
+ sol:`def sessionise(events, gap):
+    open_sessions = {}
+    done = []
+    for user, ts in events:
+        s = open_sessions.get(user)
+        if s is not None and ts - s[2] <= gap:
+            s[2] = ts
+            s[3] += 1
+        else:
+            if s is not None:
+                done.append(tuple(s))
+            open_sessions[user] = [user, ts, ts, 1]
+    done.extend(tuple(s) for s in open_sessions.values())
+    return sorted(done)
+`},
+{topic:'python', type:'py', id:'py-macro-f1', title:'Macro-F1 for several classes', diff:'Medium',
+ prompt:'A content-moderation model sorts posts into several classes. Write `macro_f1(y_true, y_pred)` for two equal-length lists of labels (strings or ints).\n\n- The classes are every label that appears in either list.\n- For each class, treat it as positive and every other class as negative, and compute F1 as `2 * TP / (2 * TP + FP + FN)`. The denominator is never zero for a class that appears.\n- Macro-F1 is the plain average of the per-class F1 scores, so a rare class counts as much as a common one.\n\nReturn a float, not rounded. No libraries.',
+ hint:'Count TP, FP and FN per class in one pass with dicts: a wrong prediction is an FP for the predicted class and an FN for the true one.',
+ starter:`def macro_f1(y_true, y_pred):
+    # your code here
+    pass
+`,
+ tests:[{call:'macro_f1(["cat", "dog", "dog", "bird", "cat"], ["cat", "dog", "cat", "bird", "dog"])', exp:'2/3'},{call:'macro_f1([0, 0, 0, 1], [0, 0, 0, 0])', exp:'3/7'},{call:'macro_f1([1, 1], [1, 2])', exp:'1/3'},{call:'macro_f1(["a", "b"], ["a", "b"])', exp:'1.0'}],
+ sol:`from collections import Counter
+
+def macro_f1(y_true, y_pred):
+    tp, fp, fn = Counter(), Counter(), Counter()
+    for t, p in zip(y_true, y_pred):
+        if t == p:
+            tp[t] += 1
+        else:
+            fp[p] += 1
+            fn[t] += 1
+    classes = set(y_true) | set(y_pred)
+    scores = [2 * tp[c] / (2 * tp[c] + fp[c] + fn[c]) for c in classes]
+    return sum(scores) / len(scores)
+`},
+{topic:'python', type:'py', id:'py-permutation-test', title:'Exact permutation test', diff:'Hard',
+ prompt:'An experiment on a food-delivery app has tiny groups, so you want a p-value without assuming normality. Write `perm_test_pvalue(a, b)` for two lists of numbers.\n\n- The statistic is mean(`a`) − mean(`b`).\n- Pool the values and consider **every** way to choose `len(a)` of the pooled positions as group A, with the rest as group B. Positions are distinct even when values repeat, so there are C(n, len(a)) splits, including the observed one.\n- The two-sided p-value is the fraction of splits whose absolute statistic is at least the observed absolute statistic. So that floating-point noise does not break ties, count a split when its absolute statistic is at least the observed one minus `1e-9`.\n\nReturn a float, not rounded. Both lists are non-empty and together hold at most 14 values.',
+ hint:'`itertools.combinations(range(n), len(a))` lists the splits, and the pooled total gives group B\'s sum without a second loop.',
+ starter:`from itertools import combinations
+
+def perm_test_pvalue(a, b):
+    # your code here
+    pass
+`,
+ tests:[{call:'perm_test_pvalue([3, 4], [1, 2])', exp:'1/3'},{call:'perm_test_pvalue([10, 12, 11], [1, 2, 3, 2])', exp:'1/35'},{call:'perm_test_pvalue([5, 5], [5])', exp:'1.0'},{call:'perm_test_pvalue([0.7, 0.9], [0.6, 0.8, 0.5])', exp:'0.4'},{call:'perm_test_pvalue([7, 9, 8, 6], [5, 6, 4, 7, 5])', exp:'1/18'}],
+ sol:`from itertools import combinations
+
+def perm_test_pvalue(a, b):
+    pooled = list(a) + list(b)
+    n, na = len(pooled), len(a)
+    nb = n - na
+    total = sum(pooled)
+    observed = abs(sum(a) / na - sum(b) / nb)
+    hits = splits = 0
+    for idx in combinations(range(n), na):
+        sa = sum(pooled[i] for i in idx)
+        stat = abs(sa / na - (total - sa) / nb)
+        splits += 1
+        if stat >= observed - 1e-9:
+            hits += 1
+    return hits / splits
+`},
+{topic:'python', type:'py', id:'py-pandas-latest-row', title:'Keep the latest row per user', diff:'Easy', pandas:true,
+ prompt:'A cloud storage product adds a row to `df` every time a user\'s plan changes. `df` has columns `user_id`, `updated_at` (text, `YYYY-MM-DD HH:MM:SS`) and `plan`. Write `latest_plan(df)` that returns each user\'s most recent row.\n\n- If a user has several rows with the same latest `updated_at`, keep the one that appears last in `df`.\n- Return the same columns in the same order, sorted by `user_id`, with a plain 0..n index.\n- Do not modify the input DataFrame.',
+ hint:'Sort by `updated_at` with a stable sort, then `drop_duplicates` on `user_id`, keeping the last row.',
+ starter:`import pandas as pd
+
+def latest_plan(df):
+    # your code here
+    pass
+`,
+ tests:[{name:'Keeps each user\'s latest row', code:"_df = pd.DataFrame({'user_id':[2,1,2,1,3],'updated_at':['2024-03-01 09:00:00','2024-01-15 12:00:00','2024-02-01 08:30:00','2024-04-02 18:45:00','2024-01-01 00:00:00'],'plan':['pro','free','basic','team','free']})\n_r = latest_plan(_df)\nassert list(_r.columns) == ['user_id','updated_at','plan'], f'columns are {list(_r.columns)}'\n_u = [int(x) for x in _r['user_id']]\nassert _u == [1,2,3], f'user_id is {_u}'\n_p = _r['plan'].tolist()\nassert _p == ['team','pro','free'], f'plan is {_p}'\n_t = _r['updated_at'].tolist()\nassert _t == ['2024-04-02 18:45:00','2024-03-01 09:00:00','2024-01-01 00:00:00'], f'updated_at is {_t}'\nassert list(_r.index) == [0,1,2], 'reset the index'"},
+        {name:'A tie goes to the later row', code:"_df = pd.DataFrame({'user_id':[7,7,7],'updated_at':['2024-05-01 10:00:00','2024-05-01 10:00:00','2024-04-30 23:59:59'],'plan':['basic','pro','team']})\n_r = latest_plan(_df)\n_p = _r['plan'].tolist()\nassert _p == ['pro'], f'plan is {_p}, expected the later of the two tied rows'"},
+        {name:'Leaves the input unchanged', code:"_df = pd.DataFrame({'user_id':[2,1,2],'updated_at':['2024-03-01 09:00:00','2024-01-15 12:00:00','2024-02-01 08:30:00'],'plan':['pro','free','basic']})\n_c = _df.copy()\nlatest_plan(_df)\nassert _df.equals(_c), 'the input DataFrame was modified'"}],
+ sol:`import pandas as pd
+
+def latest_plan(df):
+    return (df.sort_values("updated_at", kind="stable")
+              .drop_duplicates("user_id", keep="last")
+              .sort_values("user_id")
+              .reset_index(drop=True))
+`},
+{topic:'python', type:'py', id:'py-pandas-ctr-segment', title:'Click-through rate by country', diff:'Medium', pandas:true,
+ prompt:'A search engine\'s ads team has two DataFrames. `users` has columns `user_id` and `country`. `events` has columns `user_id` and `event`, where `event` is `impression` or `click`.\n\nWrite `ctr_by_country(users, events)` that returns a DataFrame with columns `country`, `impressions`, `clicks` and `ctr` (clicks divided by impressions, not rounded).\n\n- Ignore events whose `user_id` is not in `users`.\n- Include only countries with at least one impression. A country with impressions but no clicks has `clicks` 0 and `ctr` 0.0, even if nobody clicked at all.\n- Sort by `ctr` descending, then `country` ascending, with a plain 0..n index.',
+ hint:'Merge to attach the country, count each event type per country with `pd.crosstab`, and make sure both count columns exist before dividing.',
+ starter:`import pandas as pd
+
+def ctr_by_country(users, events):
+    # your code here
+    pass
+`,
+ tests:[{name:'Two countries, one excluded', code:"_u = pd.DataFrame({'user_id':[1,2,3,4,5],'country':['US','US','IN','IN','BR']})\n_e = pd.DataFrame({'user_id':[1,1,1,2,3,3,4,4,5,9],'event':['impression','impression','click','impression','impression','click','impression','click','click','impression']})\n_r = ctr_by_country(_u, _e)\nassert list(_r.columns) == ['country','impressions','clicks','ctr'], f'columns are {list(_r.columns)}'\n_c = _r['country'].tolist()\nassert _c == ['IN','US'], f'country is {_c}'\n_i = [int(x) for x in _r['impressions']]\nassert _i == [2,3], f'impressions is {_i}'\n_k = [int(x) for x in _r['clicks']]\nassert _k == [2,1], f'clicks is {_k}'\n_t = [float(x) for x in _r['ctr']]\nassert abs(_t[0] - 1.0) < 1e-9 and abs(_t[1] - 1/3) < 1e-9, f'ctr is {_t}'\nassert list(_r.index) == [0,1], 'reset the index'"},
+        {name:'No clicks anywhere', code:"_u = pd.DataFrame({'user_id':[1,2],'country':['FR','DE']})\n_e = pd.DataFrame({'user_id':[1,2,2],'event':['impression','impression','impression']})\n_r = ctr_by_country(_u, _e)\n_c = _r['country'].tolist()\nassert _c == ['DE','FR'], f'country is {_c}'\n_i = [int(x) for x in _r['impressions']]\nassert _i == [2,1], f'impressions is {_i}'\n_k = [int(x) for x in _r['clicks']]\nassert _k == [0,0], f'clicks is {_k}'\n_t = [float(x) for x in _r['ctr']]\nassert _t == [0.0,0.0], f'ctr is {_t}'"},
+        {name:'Equal rates are sorted by country', code:"_u = pd.DataFrame({'user_id':[1,2,3],'country':['NZ','AU','CA']})\n_e = pd.DataFrame({'user_id':[1,1,1,2,2,2,2,2,2,3,3,3,3,3],'event':['impression','impression','click','impression','impression','impression','impression','click','click','impression','impression','impression','impression','click']})\n_r = ctr_by_country(_u, _e)\n_c = _r['country'].tolist()\nassert _c == ['AU','NZ','CA'], f'country is {_c}'\n_t = [float(x) for x in _r['ctr']]\nassert all(abs(a - b) < 1e-9 for a, b in zip(_t, [0.5,0.5,0.25])) and len(_t) == 3, f'ctr is {_t}'"}],
+ sol:`import pandas as pd
+
+def ctr_by_country(users, events):
+    m = events.merge(users, on="user_id", how="inner")
+    counts = pd.crosstab(m["country"], m["event"])
+    counts = counts.reindex(columns=["impression", "click"], fill_value=0)
+    out = pd.DataFrame({
+        "country": counts.index.to_numpy(),
+        "impressions": counts["impression"].to_numpy(),
+        "clicks": counts["click"].to_numpy(),
+    })
+    out = out[out["impressions"] > 0]
+    out = out.assign(ctr=out["clicks"] / out["impressions"])
+    return out.sort_values(["ctr", "country"], ascending=[False, True]).reset_index(drop=True)
+`},
+{topic:'python', type:'py', id:'py-pandas-top-n-ties', title:'Top sellers per category with ties', diff:'Medium', pandas:true,
+ prompt:'`sales` from an online marketplace has columns `category`, `product` and `revenue`, with one row per sale, so a product can appear many times. Write `top_n_products(sales, n)`.\n\n- Total the revenue per product within each category.\n- Rank products within their category by total revenue, highest first. Tied products share the best rank they cover and the next rank is skipped, so totals 50, 40, 40, 10 get ranks 1, 2, 2, 4.\n- Keep every product whose rank is at most `n`. A tie at the cut-off can return more than `n` products.\n\nReturn columns `category`, `product`, `revenue` (the total) and `rank` (an integer), sorted by `category`, then `rank`, then `product`, with a plain 0..n index.',
+ hint:'Group by category and product to get totals, then rank within each category with `rank(method="min", ascending=False)`.',
+ starter:`import pandas as pd
+
+def top_n_products(sales, n):
+    # your code here
+    pass
+`,
+ tests:[{name:'A tie at the cut-off keeps both products', code:"_s = pd.DataFrame({'category':['books','books','books','books','games','games','games','games','games'],'product':['A','B','C','B','X','Y','Z','Z','W'],'revenue':[10,30,20,5,50,40,30,10,10]})\n_r = top_n_products(_s, 2)\nassert list(_r.columns) == ['category','product','revenue','rank'], f'columns are {list(_r.columns)}'\n_rows = [(c, p, float(v), int(k)) for c, p, v, k in zip(_r['category'], _r['product'], _r['revenue'], _r['rank'])]\nassert _rows == [('books','B',35.0,1),('books','C',20.0,2),('games','X',50.0,1),('games','Y',40.0,2),('games','Z',40.0,2)], f'rows are {_rows}'\nassert list(_r.index) == list(range(5)), 'reset the index'"},
+        {name:'A tie for first with n = 1', code:"_s = pd.DataFrame({'category':['a','a','b','b'],'product':['q','p','r','s'],'revenue':[5,5,7,3]})\n_r = top_n_products(_s, 1)\n_rows = [(c, p, float(v), int(k)) for c, p, v, k in zip(_r['category'], _r['product'], _r['revenue'], _r['rank'])]\nassert _rows == [('a','p',5.0,1),('a','q',5.0,1),('b','r',7.0,1)], f'rows are {_rows}'"},
+        {name:'The rank after a tie is skipped', code:"_s = pd.DataFrame({'category':['games','games','games','games','games'],'product':['X','Y','Z','Z','W'],'revenue':[50,40,30,10,10]})\n_r = top_n_products(_s, 3)\n_rows = [(c, p, float(v), int(k)) for c, p, v, k in zip(_r['category'], _r['product'], _r['revenue'], _r['rank'])]\nassert _rows == [('games','X',50.0,1),('games','Y',40.0,2),('games','Z',40.0,2)], f'rows are {_rows}, W should have rank 4'"},
+        {name:'n larger than a category', code:"_s = pd.DataFrame({'category':['a','a'],'product':['p','q'],'revenue':[1,2]})\n_r = top_n_products(_s, 5)\n_rows = [(c, p, float(v), int(k)) for c, p, v, k in zip(_r['category'], _r['product'], _r['revenue'], _r['rank'])]\nassert _rows == [('a','q',2.0,1),('a','p',1.0,2)], f'rows are {_rows}'"}],
+ sol:`import pandas as pd
+
+def top_n_products(sales, n):
+    t = sales.groupby(["category", "product"], as_index=False)["revenue"].sum()
+    t["rank"] = t.groupby("category")["revenue"].rank(method="min", ascending=False).astype(int)
+    t = t[t["rank"] <= n]
+    return t.sort_values(["category", "rank", "product"]).reset_index(drop=True)
+`},
+{topic:'python', type:'py', id:'py-pandas-rolling-7d', title:'7-day rolling revenue with missing days', diff:'Medium', pandas:true,
+ prompt:'`orders` from a food-delivery app has columns `date` (text, `YYYY-MM-DD`) and `revenue`. A date can appear on several rows, rows are in any order, and days with no orders have no rows at all.\n\nWrite `rolling_7d(orders)` that returns one row for every calendar day from the earliest date to the latest, with columns:\n\n- `date`: text, `YYYY-MM-DD`\n- `revenue`: that day\'s total, 0 for a day with no orders\n- `rolling_7d`: the total over that day and the 6 calendar days before it. Days before the earliest date count as 0, so the first rows use shorter windows.\n\nSort by date, with a plain 0..n index.',
+ hint:'Total per day, `reindex` onto `pd.date_range(...)` with `fill_value=0`, and only then take a rolling sum over 7 rows with `min_periods=1`.',
+ starter:`import pandas as pd
+
+def rolling_7d(orders):
+    # your code here
+    pass
+`,
+ tests:[{name:'Gaps between days', code:"_o = pd.DataFrame({'date':['2024-03-01','2024-03-02','2024-03-02','2024-03-05','2024-03-09'],'revenue':[10,5,5,20,1]})\n_r = rolling_7d(_o)\nassert list(_r.columns) == ['date','revenue','rolling_7d'], f'columns are {list(_r.columns)}'\n_d = [str(x)[:10] for x in _r['date']]\nassert _d == ['2024-03-0' + str(i) for i in range(1, 10)], f'date is {_d}'\n_v = [float(x) for x in _r['revenue']]\nassert _v == [10,10,0,0,20,0,0,0,1], f'revenue is {_v}'\n_w = [float(x) for x in _r['rolling_7d']]\nassert _w == [10,20,20,20,40,40,40,30,21], f'rolling_7d is {_w}'\nassert list(_r.index) == list(range(9)), 'reset the index'"},
+        {name:'Unsorted rows across a leap day', code:"_o = pd.DataFrame({'date':['2024-02-28','2024-02-27','2024-03-01'],'revenue':[3,1,2]})\n_r = rolling_7d(_o)\n_d = [str(x)[:10] for x in _r['date']]\nassert _d == ['2024-02-27','2024-02-28','2024-02-29','2024-03-01'], f'date is {_d}'\n_v = [float(x) for x in _r['revenue']]\nassert _v == [1,3,0,2], f'revenue is {_v}'\n_w = [float(x) for x in _r['rolling_7d']]\nassert _w == [1,4,4,6], f'rolling_7d is {_w}'"},
+        {name:'Dates are text', code:"_o = pd.DataFrame({'date':['2024-06-10','2024-06-11'],'revenue':[4.5,1.0]})\n_r = rolling_7d(_o)\n_d = _r['date'].tolist()\nassert _d == ['2024-06-10','2024-06-11'], f'date is {_d}, expected YYYY-MM-DD text'\n_w = [float(x) for x in _r['rolling_7d']]\nassert _w == [4.5,5.5], f'rolling_7d is {_w}'"}],
+ sol:`import pandas as pd
+
+def rolling_7d(orders):
+    daily = orders.assign(date=pd.to_datetime(orders["date"])).groupby("date")["revenue"].sum()
+    days = pd.date_range(daily.index.min(), daily.index.max(), freq="D")
+    daily = daily.reindex(days, fill_value=0)
+    return pd.DataFrame({
+        "date": days.strftime("%Y-%m-%d"),
+        "revenue": daily.to_numpy(),
+        "rolling_7d": daily.rolling(7, min_periods=1).sum().to_numpy(),
+    })
+`},
+{topic:'python', type:'py', id:'py-pandas-funnel', title:'Ordered funnel conversion', diff:'Hard', pandas:true,
+ prompt:'`events` from an online marketplace has columns `user_id`, `event` and `ts` (whole seconds). `steps` is a list of event names that make a funnel, such as `[\'view\', \'cart\', \'purchase\']`. Write `funnel(events, steps)`.\n\nSteps must happen in order:\n\n- A user reaches the first step at the time of their earliest event for it.\n- A user reaches each later step at the time of their earliest event for that step at or after the time they reached the previous step. Without such an event, they stop there.\n- Events whose name is not in `steps` are ignored.\n\nReturn a DataFrame with one row per step, in the order of `steps`, and columns `step`, `users` (how many users reached it) and `conversion` (`users` divided by the previous step\'s `users`; `1.0` for the first step, and `0.0` when the previous step had no users). Do not round, and use a plain 0..n index.',
+ hint:'Keep a Series of each user\'s reach time; for each next step, merge it with that step\'s events, keep the events at or after the reach time and take the minimum per user.',
+ starter:`import pandas as pd
+
+def funnel(events, steps):
+    # your code here
+    pass
+`,
+ tests:[{name:'Out-of-order events do not count', code:"_e = pd.DataFrame({'user_id':[1,1,1,2,2,3,3,3,4,4,4,4,5],'event':['view','cart','purchase','view','purchase','cart','view','purchase','view','view','cart','purchase','search'],'ts':[1,2,3,5,6,1,2,3,1,10,5,4,0]})\n_r = funnel(_e, ['view','cart','purchase'])\nassert list(_r.columns) == ['step','users','conversion'], f'columns are {list(_r.columns)}'\n_s = _r['step'].tolist()\nassert _s == ['view','cart','purchase'], f'step is {_s}'\n_n = [int(x) for x in _r['users']]\nassert _n == [4,2,1], f'users is {_n}'\n_c = [float(x) for x in _r['conversion']]\nassert all(abs(a - b) < 1e-9 for a, b in zip(_c, [1.0,0.5,0.5])), f'conversion is {_c}'\nassert list(_r.index) == [0,1,2], 'reset the index'"},
+        {name:'Same time counts, and a later repeat can qualify', code:"_e = pd.DataFrame({'user_id':[1,1,2,3,3,3,4,4],'event':['view','cart','cart','view','cart','cart','view','cart'],'ts':[7,7,3,10,4,12,5,2]})\n_r = funnel(_e, ['view','cart'])\n_n = [int(x) for x in _r['users']]\nassert _n == [3,2], f'users is {_n}'\n_c = [float(x) for x in _r['conversion']]\nassert abs(_c[0] - 1.0) < 1e-9 and abs(_c[1] - 2/3) < 1e-9, f'conversion is {_c}'"},
+        {name:'A step nobody reaches', code:"_e = pd.DataFrame({'user_id':[1,1,2],'event':['view','purchase','view'],'ts':[1,2,3]})\n_r = funnel(_e, ['view','cart','purchase'])\n_n = [int(x) for x in _r['users']]\nassert _n == [2,0,0], f'users is {_n}'\n_c = [float(x) for x in _r['conversion']]\nassert _c == [1.0,0.0,0.0], f'conversion is {_c}'"}],
+ sol:`import pandas as pd
+
+def funnel(events, steps):
+    first = events[events["event"] == steps[0]]
+    reach = first.groupby("user_id")["ts"].min()
+    rows = [(steps[0], len(reach), 1.0)]
+    for step in steps[1:]:
+        prev_n = len(reach)
+        e = events.loc[events["event"] == step, ["user_id", "ts"]]
+        m = e.merge(reach.rename("prev").reset_index(), on="user_id")
+        reach = m[m["ts"] >= m["prev"]].groupby("user_id")["ts"].min()
+        rows.append((step, len(reach), len(reach) / prev_n if prev_n else 0.0))
+    return pd.DataFrame(rows, columns=["step", "users", "conversion"])
+`},
+{topic:'python', type:'py', id:'py-pandas-cohort-retention', title:'Monthly cohort retention table', diff:'Hard', pandas:true,
+ prompt:'A music streaming app has `users` with columns `user_id` and `signup_date`, and `events` with columns `user_id` and `date`. Both dates are text, `YYYY-MM-DD`, and no event is dated before its user\'s signup date. Write `retention_table(users, events)`.\n\n- A user\'s cohort is their signup month, such as `2024-01`.\n- Offset k is the calendar month k months after the cohort month; offset 0 is the signup month itself, and December 2023 to January 2024 is an offset of 1.\n- The value for a cohort and offset is the number of the cohort\'s users with at least one event in that month, divided by the number of users in the cohort, counting users who have no events.\n\nReturn a DataFrame indexed by cohort label (sorted), with one row for every cohort that has users, and one column per offset from 0 up to the largest offset of any event, named by the integer offset. Fill cells with no activity with 0.0 and do not round. Ignore events from users not in `users`; at least one event remains.',
+ hint:'Turn each date into a month number (`year * 12 + month`) so an offset is a subtraction, count distinct users per cohort and offset, then unstack, reindex and divide by cohort sizes.',
+ starter:`import pandas as pd
+
+def retention_table(users, events):
+    # your code here
+    pass
+`,
+ tests:[{name:'Two cohorts', code:"_u = pd.DataFrame({'user_id':[1,2,3,4,5],'signup_date':['2024-01-05','2024-01-20','2024-01-31','2024-02-10','2024-02-15']})\n_e = pd.DataFrame({'user_id':[1,1,1,2,2,3,4,4,4,5],'date':['2024-01-05','2024-02-03','2024-03-01','2024-01-21','2024-01-25','2024-03-15','2024-02-10','2024-03-02','2024-03-30','2024-04-01']})\n_r = retention_table(_u, _e)\n_i = [str(x) for x in _r.index]\nassert _i == ['2024-01','2024-02'], f'index is {_i}'\n_c = [int(x) for x in _r.columns]\nassert _c == [0,1,2], f'columns are {_c}'\n_v = _r.to_numpy(dtype=float).round(6).tolist()\nassert np.allclose(_r.to_numpy(dtype=float), [[2/3,1/3,2/3],[0.5,0.5,0.5]]), f'values are {_v}'"},
+        {name:'Year boundary, an inactive cohort and an unknown user', code:"_u = pd.DataFrame({'user_id':[1,2],'signup_date':['2023-12-30','2024-01-02']})\n_e = pd.DataFrame({'user_id':[1,1,99],'date':['2024-01-01','2024-02-10','2024-01-01']})\n_r = retention_table(_u, _e)\n_i = [str(x) for x in _r.index]\nassert _i == ['2023-12','2024-01'], f'index is {_i}'\n_c = [int(x) for x in _r.columns]\nassert _c == [0,1,2], f'columns are {_c}'\n_v = _r.to_numpy(dtype=float).round(6).tolist()\nassert np.allclose(_r.to_numpy(dtype=float), [[0,1,1],[0,0,0]]), f'values are {_v}'"},
+        {name:'A month with no activity still gets a column', code:"_u = pd.DataFrame({'user_id':[1,2,3,4],'signup_date':['2024-05-01','2024-05-09','2024-05-20','2024-05-31']})\n_e = pd.DataFrame({'user_id':[1,1],'date':['2024-05-20','2024-07-01']})\n_r = retention_table(_u, _e)\n_c = [int(x) for x in _r.columns]\nassert _c == [0,1,2], f'columns are {_c}'\n_v = _r.to_numpy(dtype=float).round(6).tolist()\nassert np.allclose(_r.to_numpy(dtype=float), [[0.25,0,0.25]]), f'values are {_v}'"}],
+ sol:`import pandas as pd
+
+def retention_table(users, events):
+    def month_num(s):
+        return s.str[:4].astype(int) * 12 + s.str[5:7].astype(int)
+    u = users.assign(cohort=users["signup_date"].str[:7])
+    e = events.merge(u, on="user_id", how="inner")
+    e["offset"] = month_num(e["date"]) - month_num(e["signup_date"])
+    active = e.groupby(["cohort", "offset"])["user_id"].nunique().unstack(fill_value=0)
+    size = u.groupby("cohort")["user_id"].nunique()
+    active = active.reindex(index=size.index, columns=range(int(e["offset"].max()) + 1), fill_value=0)
+    return active.div(size, axis=0).astype(float)
+`},
 // ---------- Probability & stats ----------
 {topic:'prob', type:'num', id:'p-dice-seven', title:'Two dice sum to seven', diff:'Easy',
  prompt:'You roll two fair six-sided dice. What is the probability that they sum to 7?', ans:1/6, tol:0.002,
@@ -388,6 +1091,98 @@ def fill_by_group(df):
  prompt:'What is Simpson\'s paradox? Give an example from product analytics and say how you would guard against it.',
  hint:'Think of a mix shift between segments with different base rates.',
  points:['A trend that holds within every subgroup reverses or disappears when the groups are combined, because group sizes differ and a confounder drives the mix.','Example: a new version converts better on both mobile and desktop but worse overall, because most of its traffic is mobile, which converts less.','Guard against it by segmenting on key confounders and checking for mix shifts between periods or groups.','Randomised experiments remove the confounding; in observational data, stratify or reweight.','Decide which level of aggregation actually answers the causal question.']},
+{topic:'prob', type:'num', id:'p-badge-collector', title:'Collect all the badges', diff:'Medium',
+ prompt:'Each order on a food-delivery app comes with one of 6 collectible badges. Every badge is equally likely, independently of earlier orders. What is the expected number of orders needed to collect all 6 badges?', ans:14.7, tol:0.1,
+ hint:'Split the wait into stages: once you hold k badges, how long until a new one turns up?',
+ sol:'With k badges in hand, a new one arrives with probability (6 − k)/6, so that stage takes 6/(6 − k) orders on average (geometric).\n\nE = 6/6 + 6/5 + 6/4 + 6/3 + 6/2 + 6/1 = 6 × (1 + 1/2 + 1/3 + 1/4 + 1/5 + 1/6) = 6 × 2.45 = **14.7 orders**.'},
+{topic:'prob', type:'num', id:'p-gamblers-ruin', title:'Reach six tokens before going broke', diff:'Hard',
+ prompt:'A player starts with 3 tokens. Each round they win one token with probability 0.4 or lose one with probability 0.6, independently of other rounds. They stop as soon as they have 6 tokens or 0 tokens. What is the probability that they reach 6 tokens? Give a probability between 0 and 1.', ans:8/35, tol:0.002,
+ hint:'This is gambler\'s ruin: write P(reach 6 from i) in terms of r = P(lose) / P(win).',
+ sol:'For a biased walk with r = q/p = 0.6/0.4 = 1.5, P(reach N before 0 from i) = (1 − rⁱ) / (1 − r^N).\n\n(1 − 1.5³) / (1 − 1.5⁶) = (1 − 3.375) / (1 − 11.390625) = 2.375 / 10.390625 = **8/35 ≈ 0.229**.\n\nA fair game would give 3/6 = 0.5; a small edge against you compounds quickly.'},
+{topic:'prob', type:'num', id:'p-dice-reroll', title:'Roll again or stop?', diff:'Medium',
+ prompt:'You roll a fair six-sided die and score its face value. After seeing a roll you may stop, or throw it away and roll again, up to three rolls in total. Your score is the last roll you make; you cannot go back to an earlier one. If you play to maximise your expected score, what is the expected score?', ans:14/3, tol:0.03,
+ hint:'Work backwards from the last roll: keep a roll only if it beats the expected value of rolling on.',
+ sol:'One roll left: E₁ = 3.5.\nTwo rolls left: keep 4, 5 or 6 (they beat 3.5), else reroll. E₂ = (4 + 5 + 6)/6 + (3/6) × 3.5 = 2.5 + 1.75 = 4.25.\nThree rolls left: keep 5 or 6 (they beat 4.25), else reroll. E₃ = (5 + 6)/6 + (4/6) × 4.25 = 11/6 + 17/6 = 28/6.\n\nExpected score = **14/3 ≈ 4.667**.'},
+{topic:'prob', type:'num', id:'p-three-friends-rain', title:'Three friends say it is raining', diff:'Medium',
+ prompt:'Before checking, you believe there is a 25% chance it is raining in a city. You phone three friends there. Each one independently tells the truth with probability 2/3 and lies with probability 1/3. All three say it is raining. What is the probability that it is actually raining? Give a probability between 0 and 1.', ans:8/11, tol:0.005,
+ hint:'Use Bayes: compare the chance of three "yes" answers when it is raining with the chance when it is not.',
+ sol:'P(three yeses | rain) = (2/3)³ = 8/27.\nP(three yeses | no rain) = (1/3)³ = 1/27.\n\nP(rain | three yeses) = 0.25 × 8/27 / (0.25 × 8/27 + 0.75 × 1/27) = 2 / (2 + 0.75) = **8/11 ≈ 0.727**.'},
+{topic:'prob', type:'num', id:'p-monty-five-doors', title:'Game show with five doors', diff:'Medium',
+ prompt:'A game show has 5 doors: a car behind one and goats behind the other 4. You pick a door. The host, who knows where the car is, then opens 2 of the other 4 doors, always choosing doors with goats. You switch to one of the 2 remaining unopened doors (not your original pick), chosen at random. What is the probability that you win the car? Give a probability between 0 and 1.', ans:0.4, tol:0.003,
+ hint:'The host never opens the car door, so your first pick still wins with probability 1/5; where does the rest go?',
+ sol:'Your first pick hides the car with probability 1/5, and the host\'s goat doors don\'t change that.\nSo the car is behind one of the 2 other unopened doors with probability 4/5.\n\nPicking one of those 2 at random: 4/5 × 1/2 = **2/5 = 0.4**. Staying wins only 0.2, so switching doubles your chance.'},
+{topic:'prob', type:'num', id:'p-gift-own-name', title:'Drawing your own name', diff:'Easy',
+ prompt:'Twelve colleagues run a gift exchange. Their 12 names are shuffled at random and handed out, one name per person, so some people may get their own name. What is the expected number of people who get their own name?', ans:1, tol:0.01,
+ hint:'Use an indicator for each person and linearity of expectation; you don\'t need the full distribution.',
+ sol:'Let Iₖ = 1 if person k gets their own name. Any one person gets any one name with probability 1/12, so E[Iₖ] = 1/12.\n\nBy linearity, E[total] = 12 × 1/12 = **1**. The answer is 1 for any group size, even though the Iₖ are not independent.'},
+{topic:'prob', type:'num', id:'p-distinct-songs', title:'Distinct songs on shuffle', diff:'Medium',
+ prompt:'A music streaming app plays 20 songs, each chosen uniformly at random from a 50-song playlist, independently of the others, so repeats can happen. What is the expected number of distinct songs played?', ans:50*(1-(49/50)**20), tol:0.1,
+ hint:'Use one indicator per song in the playlist: was it played at least once?',
+ sol:'P(a given song is never played) = (49/50)²⁰ ≈ 0.6676.\nSo each song is played at least once with probability 1 − 0.6676 = 0.3324.\n\nBy linearity, E[distinct] = 50 × 0.3324 ≈ **16.62 songs**.'},
+{topic:'prob', type:'num', id:'p-binomial-at-least-three', title:'At least three conversions', diff:'Easy',
+ prompt:'Ten visitors land on a sign-up page. Each one signs up with probability 0.2, independently. What is the probability that at least 3 of them sign up? Give a probability between 0 and 1.', ans:1-(0.8**10+10*0.2*0.8**9+45*0.2**2*0.8**8), tol:0.002,
+ hint:'Take the complement: subtract P(0), P(1) and P(2) from 1, using the binomial formula.',
+ sol:'P(0) = 0.8¹⁰ ≈ 0.1074.\nP(1) = 10 × 0.2 × 0.8⁹ ≈ 0.2684.\nP(2) = 45 × 0.2² × 0.8⁸ ≈ 0.3020.\n\nP(at least 3) = 1 − (0.1074 + 0.2684 + 0.3020) = 1 − 0.6778 ≈ **0.322**.'},
+{topic:'prob', type:'num', id:'p-margin-of-error', title:'Margin of error for a survey', diff:'Easy',
+ prompt:'You survey 1,000 randomly chosen users of a photo-sharing app and 400 say they would use a new editing feature. Using the normal approximation and z = 1.96, what is the margin of error (the half-width) of the 95% confidence interval for the proportion? Give it as a proportion, for example 0.05 rather than 5.', ans:1.96*Math.sqrt(0.4*0.6/1000), tol:0.0003,
+ hint:'The standard error of a proportion is √(p̂(1 − p̂)/n); multiply by z.',
+ sol:'p̂ = 400/1000 = 0.4.\nSE = √(0.4 × 0.6 / 1000) = √0.00024 ≈ 0.01549.\n\nMargin = 1.96 × 0.01549 ≈ **0.0304**, so the interval is about 40% ± 3 percentage points.'},
+{topic:'prob', type:'num', id:'p-memoryless-wait', title:'Still waiting for a driver', diff:'Medium',
+ prompt:'On a ride-hailing app, the time until a driver accepts your request follows an exponential distribution with a mean of 4 minutes. You have already waited 3 minutes with no driver. What is the probability that you wait at least 5 more minutes? Give a probability between 0 and 1.', ans:Math.exp(-5/4), tol:0.002,
+ hint:'The exponential distribution is memoryless: the time already waited doesn\'t change what is left.',
+ sol:'Rate λ = 1/4 per minute, and P(T > t) = e^(−t/4).\n\nP(T > 3 + 5 | T > 3) = P(T > 8) / P(T > 3) = e^(−8/4) / e^(−3/4) = e^(−5/4).\n\n= **0.2865**. The 3 minutes already spent make no difference.'},
+{topic:'prob', type:'num', id:'p-poisson-thinning', title:'Purchases from Poisson visits', diff:'Medium',
+ prompt:'A shop on an online marketplace receives visits as a Poisson process with an average of 20 visits per hour. Each visit leads to a purchase with probability 0.1, independently of everything else. What is the probability of at least 3 purchases in a given hour? Give a probability between 0 and 1.', ans:1-5*Math.exp(-2), tol:0.002,
+ hint:'Keeping each event of a Poisson process independently with probability p gives another Poisson process.',
+ sol:'Thinning: purchases form a Poisson process with rate 20 × 0.1 = 2 per hour.\n\nP(K ≤ 2) = e^(−2) × (1 + 2 + 2²/2) = 5e^(−2) ≈ 0.6767.\n\nP(K ≥ 3) = 1 − 0.6767 ≈ **0.323**.'},
+{topic:'prob', type:'num', id:'p-markov-to-paid', title:'Will a free user ever pay?', diff:'Hard',
+ prompt:'Users of a cloud storage product move between plans once a month:\n\n- From **Free**: stay on Free with probability 0.5, start a Trial with probability 0.2, churn with probability 0.3.\n- From **Trial**: become Paid with probability 0.4, go back to Free with probability 0.3, churn with probability 0.3.\n- **Paid** and **Churned** are permanent.\n\nA user starts on Free. What is the probability that they eventually become Paid? Give a probability between 0 and 1.', ans:2/11, tol:0.0015,
+ hint:'Let f and t be the chances of eventually paying from Free and from Trial, and write one equation for each by conditioning on the next month.',
+ sol:'f = 0.5f + 0.2t (churn contributes 0).\nt = 0.4 + 0.3f.\n\nThe first gives f = 0.4t. Substituting: f = 0.4(0.4 + 0.3f) = 0.16 + 0.12f, so 0.88f = 0.16.\n\nf = **2/11 ≈ 0.182**.'},
+{topic:'prob', type:'num', id:'p-variance-of-difference', title:'Spread of a difference', diff:'Easy',
+ prompt:'X and Y are daily sign-up counts (in hundreds) from two channels. X has standard deviation 3, Y has standard deviation 4, and their correlation is 0.5. What is the standard deviation of X − Y, in hundreds?', ans:Math.sqrt(13), tol:0.02,
+ hint:'Var(X − Y) = Var(X) + Var(Y) − 2 Cov(X, Y), and Cov = correlation × SD × SD.',
+ sol:'Cov(X, Y) = 0.5 × 3 × 4 = 6.\nVar(X − Y) = 9 + 16 − 2 × 6 = 13.\n\nSD = √13 ≈ **3.61**. Positive correlation makes a difference less variable, which is why paired designs help.'},
+{topic:'prob', type:'num', id:'p-activity-streaks', title:'Expected number of streaks', diff:'Hard',
+ prompt:'A user is active on any given day with probability 0.7, independently across days. Over a 20-day window, a streak is a maximal run of consecutive active days; a single active day between two inactive days (or at an edge of the window) counts as a streak. What is the expected number of streaks in the window?', ans:0.7+19*0.7*0.3, tol:0.03,
+ hint:'Count the days on which a streak starts, and use linearity of expectation.',
+ sol:'Each streak has exactly one first day.\nDay 1 starts a streak if it is active: probability 0.7.\nDays 2 to 20 start a streak if active and the day before was inactive: 0.7 × 0.3 = 0.21 each.\n\nE = 0.7 + 19 × 0.21 = 0.7 + 3.99 = **4.69 streaks**.'},
+{topic:'prob', type:'num', id:'p-all-servers-fail', title:'Until every server has failed', diff:'Hard',
+ prompt:'A cluster has 3 servers. Their lifetimes are independent and exponentially distributed with a mean of 6 hours each, and failed servers are not repaired. What is the expected time until all three have failed, in hours?', ans:11, tol:0.06,
+ hint:'The minimum of independent exponentials is exponential; after each failure, memorylessness lets you restart the clock.',
+ sol:'With 3 running, the first failure is the minimum of 3 exponentials with rate 1/6 each: rate 3/6, mean 2 hours.\nBy memorylessness the 2 survivors are as good as new: next failure has mean 6/2 = 3 hours.\nThe last one then lasts 6 hours on average.\n\nTotal = 2 + 3 + 6 = **11 hours**.'},
+{topic:'prob', type:'open', id:'st-confidence-interval-meaning', title:'What a 95% confidence interval means', diff:'Easy',
+ prompt:'An experiment reports a 95% confidence interval of [+0.4%, +2.1%] for the lift in average order value. A stakeholder says: "So there is a 95% chance the true lift is between 0.4% and 2.1%." Is that right? Explain what the interval does and doesn\'t tell you.',
+ hint:'Ask what the 95% describes: this one interval, or the method that produced it?',
+ points:['The 95% describes the procedure: if the experiment were repeated many times, about 95% of intervals built this way would contain the true lift.','In the frequentist view the true lift is fixed, so this particular interval either contains it or not; "95% chance it is in here" is a Bayesian credible-interval statement, roughly true only under a flat prior.','The interval excludes zero, so the result is significant at the 5% level (two-sided); the interval also shows the range of plausible effect sizes, and the lower bound is useful for the business case.','Width reflects precision and shrinks roughly with 1/√n; a wide interval means the size of the effect is uncertain even if its sign is clear.','It is not the range where 95% of individual users\' values fall (that would be a prediction interval).','It assumes valid sampling and model assumptions; it does not account for bias, peeking or multiple comparisons.']},
+{topic:'prob', type:'open', id:'st-type-errors-power', title:'Type I errors, Type II errors and power', diff:'Easy',
+ prompt:'Explain Type I and Type II errors and statistical power in the context of an A/B test. How do they trade off against each other, and what can you do to increase power?',
+ hint:'Name each error as a product decision gone wrong, then list the levers in the sample-size formula.',
+ points:['Type I error: a false positive, concluding the change works (and shipping it) when it doesn\'t; its rate is α, set by the significance threshold.','Type II error: a false negative, missing a real effect; its rate is β, and power = 1 − β is the probability of detecting an effect of a given size.','At a fixed sample size, lowering α (being stricter) raises β, so you lose power.','Levers for more power: more users or a longer test, a larger minimum detectable effect, lower variance (CUPED, stratification, a less noisy metric), a balanced split, or a one-sided test when only one direction matters.','Choose α and power from the relative costs of shipping a bad change versus missing a good one; 0.05 and 80% are conventions, not laws.','Underpowered tests make null results uninformative and exaggerate significant effects (winner\'s curse); compute power before the test, not after.']},
+{topic:'prob', type:'open', id:'st-clt-ab-testing', title:'Central limit theorem in A/B tests', diff:'Medium',
+ prompt:'What does the central limit theorem say, and why does it matter when you analyse A/B tests on metrics such as conversion rate or revenue per user? When can it let you down?',
+ hint:'Separate the distribution of the data from the distribution of the sample mean, then think about tails and dependence.',
+ points:['The mean of many independent, identically distributed observations with finite variance is approximately normal, whatever the shape of the underlying distribution, with standard error σ/√n.','It is the sample mean (or the difference in means) that becomes normal, not the raw data, which can be binary or very skewed.','This justifies z-tests, t-tests and normal confidence intervals for conversion rates and average metrics, and the √n in sample-size calculations.','Heavily skewed or heavy-tailed metrics such as revenue need far larger samples before the approximation is good; with infinite variance it fails.','Dependence breaks it: multiple sessions per user, clustered or network effects; analyse at the randomisation unit, use the delta method for ratio metrics or cluster-robust errors.','For small samples or rare events, use exact tests or the bootstrap, or check the approximation by simulation.']},
+{topic:'prob', type:'open', id:'st-bootstrap', title:'When and how to bootstrap', diff:'Medium',
+ prompt:'You need a confidence interval for the median session length on a video streaming service, where there is no simple formula for the standard error. Explain the bootstrap: how you would run it, when it works well and when it doesn\'t.',
+ hint:'Think "resample the data you have, as if it were the population", then about which unit to resample.',
+ points:['Resample the observed data with replacement, n observations at a time, compute the statistic on each resample, and repeat thousands of times; the spread of those values approximates the sampling distribution.','Get a confidence interval from the percentiles (2.5th and 97.5th) or a refined method such as BCa; the standard deviation of the bootstrap values estimates the standard error.','Most useful when there is no closed-form standard error: medians, quantiles, ratio metrics, differences between complex statistics.','Resample the independent unit (users, not sessions or page views); in an A/B test resample each arm separately; use a block bootstrap for time series.','Weak spots: very small samples, extreme statistics such as the maximum, heavy tails driven by a few huge values, and dependent data resampled naively; it cannot fix a biased sample.','At large scale it is compute-heavy; the Poisson bootstrap or the delta method are practical alternatives.']},
+{topic:'prob', type:'open', id:'st-heavy-tailed-revenue', title:'Testing on heavy-tailed revenue', diff:'Hard',
+ prompt:'You are running an experiment on an online marketplace and the primary metric is revenue per user. Most users spend nothing, and a handful spend over a thousand times the median buyer. What problems does this cause, and how would you analyse the test?',
+ hint:'Consider what the outliers do to variance and power, then which fixes keep the question you are asking and which change it.',
+ points:['Huge variance gives wide confidence intervals and low power; a few big spenders landing in one arm can decide the result, and the central limit theorem kicks in slowly.','The mean is still the business-relevant quantity, so be careful which fixes change the hypothesis being tested.','Winsorise or cap at a high percentile (such as the 99th or 99.9th), chosen before the test; this trades a little bias for a large cut in variance; report capped and uncapped results.','Reduce variance with CUPED using pre-experiment spend, or stratify on past spending.','Decompose revenue per user into conversion rate × revenue per buyer to see where any effect comes from.','Log transforms or rank-based tests (Mann-Whitney) test a different hypothesis (typical user or distribution shift, not mean revenue); say so explicitly; the bootstrap can give intervals for the mean.','Investigate the extreme values: bots, fraud, refunds or logging errors, and check whether the conclusion survives removing the top spenders.']},
+{topic:'prob', type:'open', id:'st-mle-vs-map', title:'MLE vs MAP for a new seller', diff:'Hard',
+ prompt:'Explain maximum likelihood (MLE) and maximum a posteriori (MAP) estimation. A new seller on an online marketplace has 3 positive reviews out of 3. How would each approach estimate the probability that their next review is positive, and which would you use to rank sellers?',
+ hint:'Write the likelihood for 3 successes in 3 trials, then see what a Beta prior does to it.',
+ points:['MLE picks the parameter that maximises the likelihood of the data; for 3 out of 3 it gives p = 1, which is overconfident with so little data.','MAP maximises the posterior, likelihood × prior; with a Beta(a, b) prior the MAP is (k + a − 1)/(n + a + b − 2), e.g. Beta(2, 2) gives 4/5 = 0.8, and the posterior mean (k + a)/(n + a + b) gives 5/7 ≈ 0.71.','The prior acts like pseudo-counts that shrink small samples towards a typical value; as data grows MAP converges to MLE.','Frequentists treat the parameter as fixed; Bayesians treat it as random. MAP is still a point estimate; full Bayesian inference keeps the whole posterior (credible intervals, posterior mean).','Regularisation is MAP in disguise: L2 corresponds to a Gaussian prior and L1 to a Laplace prior.','For ranking, use a shrunk estimate (Bayesian average, posterior mean or a lower confidence bound such as Wilson) with the prior fitted to all sellers (empirical Bayes), so new sellers with tiny samples don\'t jump to the top.']},
+{topic:'prob', type:'open', id:'st-regression-assumptions', title:'Linear regression assumptions', diff:'Medium',
+ prompt:'You fit an ordinary least squares regression of weekly minutes watched on user features for a video streaming service. What assumptions does linear regression make, how would you check each one, and what would you do if it fails?',
+ hint:'Go through linearity, independence, constant variance and normality of the errors, and pair each with a residual plot or test and a fix.',
+ points:['Linearity: the expected outcome is linear in the coefficients; check residuals against fitted values and each feature for curves; fix with transformations (log), polynomial or spline terms, or interactions.','Independent errors: check for clustering (repeated rows per user) or autocorrelation over time (residuals against time, Durbin-Watson); fix with clustered standard errors, mixed models or time-series terms.','Constant variance (homoscedasticity): look for a funnel shape in residuals against fitted values, or run a Breusch-Pagan test; fix with heteroscedasticity-robust standard errors, weighted least squares or a log transform of the outcome.','Normal errors matter mainly for inference in small samples: check a Q-Q plot of residuals; with large n the central limit theorem covers the coefficients, otherwise transform or bootstrap.','Exogeneity: errors must be uncorrelated with the features (no omitted confounders or reverse causation), or coefficients are biased; no diagnostic plot proves it, so reason about the data and consider experiments or instruments.','No perfect multicollinearity, and look out for outliers and high-leverage points (Cook\'s distance) that can drive the fit.','Which assumptions matter depends on the goal: violations mostly hurt standard errors and causal readings of coefficients, less so pure prediction.']},
+{topic:'prob', type:'open', id:'st-multicollinearity', title:'Multicollinearity', diff:'Medium',
+ prompt:'On a food-delivery app you regress weekly spend on number of sessions, number of app opens and minutes in the app. The coefficient on sessions comes out negative, which makes no sense, and the standard errors are huge. Explain what is happening, how you would confirm it, and what you would do.',
+ hint:'Ask how much independent variation each feature has once the others are known.',
+ points:['Multicollinearity: the features are strongly correlated (sessions, app opens and minutes move together), so the model cannot separate their individual effects.','Coefficients become unstable: large standard errors, wide intervals, signs that flip or look wrong, and big changes when a feature or a few rows are added or dropped.','Predictions and overall fit are largely unaffected within the range of the training data; the problem is interpreting individual coefficients (and extrapolating where the correlation breaks).','Detect it with a correlation matrix, variance inflation factors (VIF = 1/(1 − R²) from regressing each feature on the others; above about 5 to 10 is a warning), a large condition number of the feature matrix, or a significant overall F-test with no individually significant features.','Fixes: drop or merge redundant features (for example one engagement index), use domain knowledge to pick one, combine them with PCA, or use ridge regression to stabilise estimates.','If the goal is the effect of one feature, think causally about what to control for rather than adding every correlated metric; if the goal is prediction, it may be fine to leave it alone.']},
 // ---------- Experiments ----------
 {topic:'ab', type:'open', id:'ab-ship-after-3-days', title:'Ship after 3 days?', diff:'Medium',
  prompt:'Your checkout experiment shows +3% conversion with p = 0.04 after 3 days. The PM wants to ship today. What do you say?',
@@ -409,6 +1204,70 @@ def fill_by_group(df):
  prompt:'Your experiments need six weeks to reach adequate power. How could you get reliable results faster without simply accepting more false positives?',
  hint:'Reduce variance, focus on affected users, or change the design.',
  points:['CUPED or regression adjustment using a pre-experiment covariate, such as the same metric in prior weeks; variance shrinks by a factor of (1 − ρ²).','Use more sensitive metrics: cap or winsorise outliers, use binary or ratio metrics, or validated proxy metrics.','Trigger analysis: only analyse users who actually encountered the change.','Stratified randomisation or blocking on key covariates.','Sequential testing designs that allow valid early stopping.','Raise the traffic allocation or test fewer variants at once.']},
+{topic:'ab', type:'num', id:'ab-continuous-sample-size', title:'Sample size for a revenue metric', diff:'Easy',
+ prompt:'On a food-delivery app, order value per user over the test period has a standard deviation of £25. You want to detect a £0.50 change in the mean with a two-sided test at α = 0.05 and 80% power (use z = 1.96 and 0.84). How many users do you need **per group**?', ans:39200, tol:300,
+ hint:'Each group mean has variance σ²/n, so the difference in means has variance 2σ²/n.',
+ sol:'n per group = 2 (z₁₋α/₂ + z₁₋β)² σ² / δ².\n(1.96 + 0.84)² = 7.84.\nσ² / δ² = 625 / 0.25 = 2,500.\nn = 2 × 7.84 × 2,500 = **39,200 per group**. Unrounded z values (1.95996 and 0.84162) give about 39,250, which is also accepted.'},
+{topic:'ab', type:'num', id:'ab-pooled-z', title:'Two-proportion z statistic', diff:'Easy',
+ prompt:'A photo-sharing app tests a new onboarding screen. In control, 480 of 8,000 new users post a photo in their first week; in treatment, 544 of 8,000 do. What is the two-proportion z statistic, using the pooled standard error?', ans:2.067, tol:0.02,
+ hint:'Under the null both groups share one rate, so estimate it from the combined data and use it for the standard error.',
+ sol:'p̂_c = 480 / 8,000 = 0.060 and p̂_t = 544 / 8,000 = 0.068, a difference of 0.008.\nPooled p̂ = (480 + 544) / 16,000 = 0.064.\nSE = √(0.064 × 0.936 × (1/8,000 + 1/8,000)) = √0.0000150 ≈ 0.00387.\nz = 0.008 / 0.00387 ≈ **2.07**, so p ≈ 0.039 two-sided: significant at the 5% level, but only just.'},
+{topic:'ab', type:'num', id:'ab-minimum-detectable-effect', title:'Minimum detectable effect', diff:'Medium',
+ prompt:'The signup page of a cloud storage product converts 5% of visitors. You can put 20,000 users in each of control and treatment. With a two-sided test at α = 0.05 and 80% power (use z = 1.96 and 0.84), what is the smallest **absolute** lift in conversion rate you can reliably detect?\n\nAssume both groups have the baseline variance, and give the answer as a proportion (0.01 means one percentage point).', ans:2.8*Math.sqrt(2*0.05*0.95/20000), tol:0.00005,
+ hint:'Rearrange the sample-size formula to solve for the difference instead of n.',
+ sol:'MDE ≈ (z₁₋α/₂ + z₁₋β) × √(2p(1 − p) / n).\np(1 − p) = 0.05 × 0.95 = 0.0475.\n√(2 × 0.0475 / 20,000) = √0.00000475 ≈ 0.00218.\nMDE ≈ 2.8 × 0.00218 ≈ **0.0061**, i.e. 0.61 percentage points, a relative lift of about 12% on a 5% baseline.'},
+{topic:'ab', type:'num', id:'ab-cuped-sample-size', title:'Sample size with CUPED', diff:'Medium',
+ prompt:'A music streaming app needs 100,000 users per group to power a test on listening minutes per user. Each user\'s listening minutes in the four weeks before the test have a correlation of 0.7 with their minutes during the test. If you apply CUPED with the pre-period minutes as the covariate, about how many users per group do you need for the same power?', ans:51000, tol:300,
+ hint:'Work out what fraction of the variance remains after adjusting for the covariate, then remember that sample size scales with variance.',
+ sol:'With the optimal coefficient θ = Cov(Y, X) / Var(X), the adjusted metric Y − θ(X − X̄) has variance Var(Y) × (1 − ρ²).\n1 − 0.7² = 1 − 0.49 = 0.51.\nRequired sample size is proportional to variance: n = 100,000 × 0.51 = **51,000 per group**, roughly halving the users or the test duration.'},
+{topic:'ab', type:'open', id:'ab-when-not-to-test', title:'When not to run an A/B test', diff:'Easy',
+ prompt:'Your product manager wants every change A/B tested. When can\'t you, or shouldn\'t you, run an A/B test? What would you do instead in those cases?',
+ hint:'Think about power, ethics, interference and what the test window can measure.',
+ points:['Too few units for adequate power, such as a business product with a few hundred customers or a rarely used feature.','Ethical or legal limits: withholding a safety or privacy fix, or showing different prices or terms where that would be unfair or not allowed.','Changes that cannot be isolated to a random subset of users: a rebrand, a TV campaign, a new app launch, or strong network or marketplace interference.','Outcomes that take far longer than any test window to show up, or one-way decisions where a short test would mislead.','Cases where the decision would not change: clear bug fixes, or changes too small to justify the cost of a test.','Alternatives: quasi-experiments (difference-in-differences, synthetic control, regression discontinuity, interrupted time series), geo tests, staged rollouts with monitoring, and user research.']},
+{topic:'ab', type:'open', id:'ab-choose-oec', title:'Pick the success metric', diff:'Easy',
+ prompt:'A video streaming service is testing a redesigned home page. How would you choose the primary success metric and the guardrail metrics for this experiment?',
+ hint:'The ideal metric reflects long-term value but still moves within a few weeks.',
+ points:['The primary metric (overall evaluation criterion) should reflect long-term value, such as retention or subscriptions, yet be sensitive enough to move within the test, so use a short-term metric that predicts it, such as viewing hours or days active per user.','Avoid metrics that are easy to game or that only measure the change itself: home-page clicks can rise while users find less they want to watch.','Define it per randomisation unit (for example per user) and fix it, with the decision rule, before the test starts.','Business guardrails: cancellations, revenue, page load time, crashes and errors.','Trust guardrails: sample ratio mismatch and logging checks that tell you whether the test itself is valid.','Diagnostic metrics, such as clicks by row or search use, explain why the primary metric moved but do not decide the launch.']},
+{topic:'ab', type:'open', id:'ab-triggering-dilution', title:'Only some users see the change', diff:'Medium',
+ prompt:'A food-delivery app redesigns the checkout step that appears only when a user applies a promo code. About 10% of users in the experiment ever apply one. How would you analyse the test, and how would you turn the result into an estimate of the impact on all users?',
+ hint:'The other 90% add noise but no signal; think about who to compare and how to scale back up.',
+ points:['Analysing every assigned user dilutes the effect: the 90% who never see the change add variance but no signal, so power drops sharply.','Triggered analysis: compare only users who reached the point where the experience would differ, in both arms; in control, log a counterfactual trigger where treatment would have shown the new step.','The trigger condition must not be affected by the treatment, otherwise the triggered groups are no longer comparable; check the sample ratio within the triggered population.','Scale back: for a per-user mean, the absolute effect across all users ≈ triggered effect × trigger rate (10%), assuming untriggered users are unaffected.','For a relative lift, scale by the triggered users\' share of the metric (for example their share of total revenue), not their share of users.','Still check the overall population for unexpected effects, such as slower page loads hitting everyone.']},
+{topic:'ab', type:'open', id:'ab-long-term-holdout', title:'Wins that don\'t add up', diff:'Medium',
+ prompt:'A music streaming app shipped 30 experiment winners last year, each with a small significant lift in listening time. Added together they promise +15%, but total listening barely moved. What could explain this, and how would you measure the long-term effect of launches?',
+ hint:'Think about how winners are selected, how effects change over time, and what a long-running control would show.',
+ points:['Winner\'s curse: picking the experiments that came out significant overstates their true effects, so summed lifts are biased upwards; shrink estimates or rerun to replicate.','Novelty effects fade, and short-term metrics may not track long-term value.','Launches can overlap or cannibalise each other, so their effects are not additive.','Some significant results are false positives, especially with many tests or peeking.','Long-term holdout: keep a small share of users (for example 1–5%) on the old experience for months and compare it with everyone else to measure the cumulative effect of all launches.','Holdouts have costs: those users miss improvements, old code paths must be maintained, and the holdout can leak through new devices or logged-out use.','Measure learning effects by comparing users exposed for different lengths of time, and validate short-term proxy metrics against long-term outcomes.']},
+{topic:'ab', type:'open', id:'ab-diff-in-diff', title:'Launched in some cities only', diff:'Medium',
+ prompt:'A food-delivery app launched a loyalty programme in three cities on 1 March, with no experiment. Leadership asks what it did to orders per user. How would you estimate the effect?',
+ hint:'Combine a before/after comparison with a comparison against cities that did not launch.',
+ points:['A before/after comparison mixes in seasonality and trends, and a launch vs non-launch city comparison mixes in city differences, so neither alone is causal.','Difference-in-differences: (change in launch cities) − (change in comparison cities), estimated as a regression with city and time fixed effects plus a launched × after term.','Key assumption, parallel trends: without the launch, the launch cities would have moved like the comparison cities; check pre-launch trends with an event-study plot or placebo dates.','Threats: launch cities chosen because they were already growing, other local changes at the same time (marketing, competitors), spillover into nearby cities, and changes in who the users are.','Choose comparison cities with similar pre-launch trends, or build a synthetic control from a weighted mix of cities.','With only three treated cities, inference is fragile: cluster standard errors by city or use permutation (placebo) tests across cities.']},
+{topic:'ab', type:'open', id:'ab-regression-discontinuity', title:'Effect of a loyalty tier', diff:'Medium',
+ prompt:'A food-delivery app gives Gold status (free delivery for a month) to every user who placed at least 10 orders in the previous month. How would you estimate the effect of Gold on orders, given that you cannot randomise it?',
+ hint:'Users with 9 and 10 orders last month are very similar, except for Gold.',
+ points:['Comparing Gold with non-Gold users is confounded: Gold users are heavier users who would order more anyway.','Regression discontinuity: compare users just above and just below the 10-order threshold, fitting a trend on each side and measuring the jump at the threshold.','Check for manipulation: users may order deliberately to reach 10, so look for bunching at the threshold (a density test) and check that pre-period traits are smooth across it.','The estimate is local: it is the effect for users near 10 orders, not for very light or very heavy users.','Check robustness to the bandwidth and use local linear fits rather than high-order polynomials.','Orders are whole numbers, so there are few points near the threshold; and if not everyone above it gets Gold, use a fuzzy design with the threshold as an instrument.']},
+{topic:'ab', type:'open', id:'ab-interleaving', title:'Ten rankers, little traffic', diff:'Medium',
+ prompt:'A search engine\'s ranking team has ten candidate ranking models but enough traffic for only a few A/B tests a month. How could interleaving help, and what are its limits?',
+ hint:'Compare two rankers within one results list for the same user.',
+ points:['Interleaving merges results from two rankers into one list shown to the same user, for example with team-draft interleaving, and credits each click to the ranker that contributed the result.','Because each user sees both rankers, between-user variance drops out, so it is much more sensitive and needs far less traffic than an A/B test.','The method must handle position bias fairly, which is why team draft randomises which ranker picks first in each round.','It measures relative preference (which ranker wins more clicks), not the size of business metrics such as revenue, sessions or retention.','It cannot evaluate changes to page layout, the number of results, or long-term effects.','Use it as a first-stage filter to prune candidates, then A/B test the top one or two, and check that interleaving winners agree with A/B results.']},
+{topic:'ab', type:'open', id:'ab-ratio-metric-delta', title:'Click-through rate per impression', diff:'Hard',
+ prompt:'A photo-sharing app tests a new ad format, randomising by user. An analyst computes click-through rate as total clicks divided by total impressions in each arm, then runs a two-proportion z-test treating each impression as an independent trial. What is wrong, and how should it be analysed?',
+ hint:'Compare the unit that was randomised with the unit the test treats as independent.',
+ points:['The randomisation unit (user) differs from the analysis unit (impression); impressions from the same user are correlated, so treating them as independent understates the variance and produces too many false positives.','Clicks / impressions is a ratio of two per-user means, so its variance needs the delta method, a bootstrap that resamples users, or standard errors clustered by user.','Delta method: Var(X̄/Ȳ) ≈ [Var(X̄) − 2(μx/μy)Cov(X̄, Ȳ) + (μx/μy)² Var(Ȳ)] / μy², where X and Y are clicks and impressions per user.','The mean of per-user CTRs is a different estimand: it weights every user equally rather than every impression, and is undefined for users with no impressions; pick the one that answers the business question.','The treatment can change the denominator: if the new format changes how many impressions users get, CTR can move without clicks moving, so report clicks and impressions per user as well.']},
+{topic:'ab', type:'open', id:'ab-network-effects', title:'Spillover in a social product', diff:'Hard',
+ prompt:'A social network is testing a new set of stickers users can send in reply to friends\' stories. Why might a user-level A/B test give a biased estimate of the launch effect, and how would you design the experiment instead?',
+ hint:'Control users receive stickers from treated friends.',
+ points:['Interference: control users receive stickers from treated friends, and treated users\' use depends on how many of their friends have the feature, so one user\'s outcome depends on others\' assignment (SUTVA is violated).','For a feature with positive network effects, the naive difference usually understates the full-launch effect, because control is contaminated and treated users have fewer treated friends than after launch; in other cases the bias can go the other way.','Cluster (graph) randomisation: partition the friendship graph into densely connected clusters and randomise whole clusters, so most of a user\'s friends share their arm.','Trade-off: clusters are far fewer than users, so power drops, edges cut between clusters still leak, and the analysis must use cluster-level variance.','Ego-network designs randomise a user together with their friends and measure the effect on that central user; geo or country-level tests are another option for very connected products.','Running a user-level and a cluster-level test side by side and comparing them shows how large the network effect is.']},
+{topic:'ab', type:'open', id:'ab-propensity-scores', title:'Does auto-backup reduce churn?', diff:'Hard',
+ prompt:'A cloud storage product finds that users who turned on automatic photo backup churn half as often as those who didn\'t. Users chose whether to turn it on. How would you estimate the causal effect of backup on churn from this data, and what are the limits of your approach?',
+ hint:'Ask who chooses to turn it on, then think about how to compare like with like.',
+ points:['The raw comparison is confounded: engaged users are more likely both to turn on backup and to stay, so selection bias inflates the effect.','Propensity score: model the probability of turning on backup from covariates measured before the choice (usage, storage, tenure, device), for example with logistic regression; never use variables the choice itself could affect.','Match users with similar scores, or weight by inverse propensity, and say which estimand you report: the effect on those who turned it on (ATT) or on everyone (ATE).','Check overlap (trim users with scores near 0 or 1) and covariate balance after matching or weighting, for example with standardised mean differences.','Main limit: it adjusts only for observed confounders; unobserved ones such as intent to keep using the product still bias the estimate, so run a sensitivity analysis.','Doubly robust estimators combine an outcome model with the propensity model; better still, randomise a prompt to turn on backup and run an experiment.']},
+{topic:'ab', type:'open', id:'ab-encouragement-iv', title:'You can\'t force users to use it', diff:'Hard',
+ prompt:'A music streaming app wants the effect of creating a shared playlist on 90-day retention, but it cannot make users create one. It randomly shows a prompt to half of new users: 20% of prompted users create a shared playlist against 5% of the others, and 90-day retention is 1 percentage point higher in the prompted group. What is the effect of creating a shared playlist, and what must hold for that estimate to be valid?',
+ hint:'The prompt is randomised but playlist creation is not; scale the prompt\'s effect by how much it changed creation.',
+ points:['The intention-to-treat effect, +1 point, is the causal effect of the prompt and is valid by randomisation.','Instrumental-variables (Wald) estimate: ITT ÷ difference in uptake = 1 / (0.20 − 0.05) ≈ 6.7 percentage points of retention from creating a shared playlist.','It is a local average treatment effect for compliers, users who create one only if prompted, not for users who would always or never create one.','Assumptions: the prompt is randomised; it really changes uptake (a strong first stage); it affects retention only through playlist creation (exclusion restriction), which a prompt that simply reminds users of the app could break; and nobody is put off creating one by the prompt (monotonicity).','The IV estimate is much noisier than the ITT, since dividing by 0.15 makes its standard error roughly 1 / 0.15 ≈ 6.7 times that of the ITT; use two-stage least squares for the interval.','Comparing creators with non-creators, within or across arms, is not causal because creators self-select.']},
+{topic:'ab', type:'open', id:'ab-ads-budget-split', title:'Ads tests and shared budgets', diff:'Hard',
+ prompt:'A search engine\'s ads team tests a new ad-ranking model by randomising users 50/50. Treatment shows ad revenue per search up 4%. Why might launching it to everyone not deliver +4%, and how would you design the experiment better?',
+ hint:'Treatment and control draw on the same advertisers and the same budgets.',
+ points:['Shared budgets: advertisers\' daily budgets are spent across both arms, so if treatment spends faster it uses up budget that control would have spent; part of the lift is taken from control and disappears at full launch.','Budget-capped campaigns that run out early stop serving in both arms, which distorts the comparison further.','Budget-split design: split each advertiser\'s budget between the arms in proportion to traffic, so each arm runs as its own independent marketplace.','Advertisers and automated bidding respond to changed prices and returns over weeks, which a short user-level test does not capture; randomising by advertiser instead brings competition between arms in shared auctions.','Track advertiser-side metrics (cost per click, conversions, return on ad spend) and user-side guardrails (ad load, ad quality, engagement), not just revenue.','Comparing results at different traffic allocations, such as 5% and 50%, helps detect interference.']},
 // ---------- Product sense ----------
 {topic:'product', type:'open', id:'pr-dau-drop', title:'Daily active users fell 10%', diff:'Medium',
  prompt:'Daily active users dropped 10% week over week. Walk through how you would investigate.',
@@ -430,6 +1289,62 @@ def fill_by_group(df):
  prompt:'A change to feed ranking increased engagement by 4% but reduced ad revenue by 2%. Should the company launch it?',
  hint:'Check the results are trustworthy, understand why it happened, then weigh short-term against long-term value.',
  points:['Confirm both effects are statistically significant and stable over time, and how each metric is defined.','Understand the mechanism: fewer ad impressions, lower ad click rate, or a shift in which users engage.','Short term vs long term: does more engagement improve retention and recover revenue later? Use a long-running holdout to find out.','Put both effects in a common currency, such as the long-term revenue value of engagement.','Check segments: is the revenue drop concentrated somewhere fixable, for example by tuning ad load?','Recommend a decision: launch with ad-load adjustments, or iterate, and agree the trade-off with stakeholders.']},
+{topic:'product', type:'open', id:'pr-group-video-calls', title:'Success metrics for group video calls', diff:'Easy',
+ prompt:'A messaging app already supports one-to-one video calls and is launching group video calls for up to 8 people. How would you measure whether the launch is a success?',
+ hint:'Start from what the feature is for, choose one headline metric, then add funnel, quality and guardrail metrics and say how you would measure the effect.',
+ points:['Start from the goal: let groups who already chat together talk live, so success means more connected, retained users rather than raw call minutes.','A headline metric tied to that goal, such as weekly users who take part in a group call with at least 3 people, or the share of active group chats that hold a call each week.','Adoption funnel: users who see the entry point, start a call, and invitees who join; join rate per invite, participants per call and time to first call.','Call quality, which makes or breaks calling: setup success rate, drop rate, join latency, frozen video and audio problems by device and network, very short calls as a failure signal, and post-call ratings.','Repeat use: the share of groups that call again within two weeks, and the effect on overall messaging retention.','Guardrails and cannibalisation: one-to-one calls and group-chat messages (net communication may stay flat), crashes, battery and data complaints, and unwanted calls measured by declines, blocks and reports.','Measurement: a call involves several people, so a user-level A/B test leaks across groups; randomise by group or social cluster, or roll out by country against a holdout.']},
+{topic:'product', type:'open', id:'pr-search-ctr-drop', title:'Search click-through fell after a ranking change', diff:'Medium',
+ prompt:'A search engine shipped a new ranking model. The share of searches with at least one click fell from 62% to 58% the following week, but the team that built the model says search quality improved. How would you work out who is right?',
+ hint:'Check the comparison is fair, then ask whether fewer clicks could mean users found what they needed faster, and use metrics that measure success directly.',
+ points:['Check the number first: the metric\'s definition, logging changes, bot traffic, and whether the launch also changed the page, for example by adding answer boxes.','Compare treatment with control over the same period, from the launch experiment or a holdout, rather than week over week, which mixes in seasonality and shifts in the kinds of queries people run.','Consider good abandonment: if the new model puts the answer in snippets or answer boxes, users succeed without clicking, so lower click-through can mean higher quality.','Use metrics that capture success directly: query reformulation rate, long clicks (dwell above about 30 seconds) versus quick returns to the results page, time to first useful click, and the position of clicks.','Watch the denominator: if the model reduces reformulations, there are fewer searches per task, which moves a per-search rate mechanically; measure success per session or task.','Segment by query type (navigational, informational, head versus tail), locale and device, since a new model is often better on some classes and worse on others.','Add direct comparisons of the rankings: human relevance ratings side by side and interleaving experiments, plus long-term signals such as how often users return to search.']},
+{topic:'product', type:'open', id:'pr-quarterly-target', title:'Set next quarter\'s target', diff:'Medium',
+ prompt:'Weekly active users for a photo-sharing app are 80 million and have grown about 2% a quarter for the past year. Leadership asks you to set next quarter\'s target. How would you do it?',
+ hint:'Separate what happens if nobody ships anything new from what planned work adds, then choose a point in the range of outcomes on purpose.',
+ points:['Clarify the purpose: a commitment the team must hit or a stretch goal, what it feeds (planning, incentives), and agree the exact metric definition.','Build a baseline forecast with no new work: trend plus seasonality from the same quarter last year, broken into new, retained and resurrected users, with known one-offs removed; 2% growth gives about 81.6 million.','Add planned launches bottom-up, sized from their experiment results but discounted: measured lifts tend to shrink after launch (winner\'s curse, novelty), launches overlap rather than add up, and some will ship late.','Express the result as a range with uncertainty, then place the target deliberately, for example one with roughly a 50% chance of being hit for a stretch goal and a higher chance for a commitment.','Sanity-check against history (the best quarter on record), market saturation and competition, and make sure teams have levers that can move the metric.','Pair the target with guardrails, such as new-user retention and engagement per user, so it is not met with low-quality growth like extra notifications.','Turn it into a weekly path that allows for seasonality, track progress against it, and agree up front when the target would be revisited.']},
+{topic:'product', type:'open', id:'pr-marketplace-health', title:'Is the marketplace healthy?', diff:'Hard',
+ prompt:'You are the data scientist for a food-delivery app operating in 50 cities. How would you measure whether the marketplace is healthy, and how would you tell whether a given city is short of couriers or short of orders?',
+ hint:'Cover each side of the marketplace, then the metrics that show whether supply and demand meet, and look at them by hour and area.',
+ points:['Frame it as three sides (customers, restaurants and couriers) that must each get enough value, with a top-level metric such as completed orders or gross order value, paired with delivery quality.','Demand side: conversion from app open to order, order frequency, customer retention, and sensitivity to fees and delivery times.','Supply side: courier online hours, earnings per hour including tips compared with alternatives, utilisation (share of online time spent on deliveries) and courier churn; for restaurants, order volume, preparation time and cancellations.','Balance metrics that show whether the market clears: time to assign a courier, quoted and actual delivery times, orders cancelled or unfilled for lack of a courier, how often surge or busy pricing is on, and courier idle time.','Diagnosis: too few couriers shows as slow assignment, high utilisation, frequent surge, long quoted times driving customers away in the funnel and cancellations; too few orders shows as low utilisation, falling earnings per hour and couriers leaving.','Look by hour and zone, because imbalance is local and temporal: a city can be short of couriers at the dinner peak and oversupplied mid-afternoon, and city averages hide this; compare cities at similar maturity.','Interventions such as courier incentives or pricing affect everyone in the market, so test them with switchback or geo experiments rather than user-level A/B tests.']},
+{topic:'product', type:'open', id:'pr-notification-fatigue', title:'More notifications, more opt-outs', diff:'Medium',
+ prompt:'A social app tested sending up to 3 extra push notifications a day about friends\' activity. Over a two-week A/B test, daily active users rose 1.5% in treatment, but the share of users who turned off notifications rose from 2% to 3%. Should it launch?',
+ hint:'Ask whether the lift will last, and what turning off notifications costs over the long run.',
+ points:['Check the result is real and look at the effect day by day: notification lifts often fade as users get used to them, so a two-week average can overstate the lasting effect.','Opt-outs are a permanent loss: a user who turns off push can no longer be reached by any notification, including the most valuable ones, so the cost builds over time; also check uninstalls.','Measure incrementality, not opens: many sessions started from a notification would have happened anyway, so compare total sessions and retention between arms, and check whether those sessions are meaningful or quick bounces.','Run a long-term holdout over months to measure the sustained effect on active users and retention, and put a value on a reachable user so the opt-out cost can be weighed against the lift.','Segment the effect: lightly engaged or dormant users may gain a lot while heavy users gain little and opt out more, which argues for personalised limits.','Look for a better design: rank candidate notifications by predicted value minus a fatigue cost, send fewer but better ones, cap per user, or use in-app surfaces instead.','Recommend a decision such as launching only to segments with a net benefit, with opt-out rate and long-term holdout results as guardrails.']},
+{topic:'product', type:'open', id:'pr-recs-row-value', title:'What is the recommendations row worth?', diff:'Hard',
+ prompt:'A video streaming service added a "Recommended for you" row to its home page. Within a month, 30% of all viewing starts come from that row, and the product team calls it a big win. How would you measure the row\'s real value?',
+ hint:'Separate what the row captures from what it adds, and separate the value of the slot from the value of the recommendations.',
+ points:['A 30% share of starts is attribution, not incrementality: many of those plays would have happened anyway through search, continue watching or other rows.','Measure incrementality with an A/B test or holdout that removes or replaces the row, and compare total viewing hours, sessions and retention, not metrics of the row itself.','Quantify cannibalisation by comparing starts from every other surface between arms; the net effect is the change in total viewing, not the row\'s own count.','Check the quality of the plays it drives: completion rate, hours per start and quick abandons, since a prominent row can generate many low-value starts.','For a subscription service the business outcome is retention, so watch cancellations, and keep a long-running holdout because churn effects take months to appear.','Measure discovery value: viewing of titles new to the user, the share of the catalogue that gets watched, and less reliance on a few popular titles, which is value beyond reshuffling plays.','Separate the slot from the algorithm: test the personalised row against a simple popularity row in the same position, since the top-of-page slot earns traffic whatever it shows.']},
+{topic:'product', type:'open', id:'pr-fake-account-prevalence', title:'How many accounts are fake?', diff:'Hard',
+ prompt:'A social network wants to report what share of its active accounts are fake. Automated classifiers flag some accounts and user reports catch others, but only a small team can review accounts by hand. How would you estimate prevalence and track it over time?',
+ hint:'Think about why flagged and reported accounts give a biased estimate, and how to spend a small labelling budget on a sample that is not biased.',
+ points:['Define the target: what counts as fake (bots, duplicates, impersonation), and the denominator, for example monthly active accounts, or the share of views or messages that come from fake accounts as a measure of impact.','Flags and reports measure enforcement, not prevalence: they only see what the classifiers or users already catch, and adversaries adapt to avoid them, so they cannot be the estimate.','Label a random sample of active accounts with trained reviewers; prevalence is rare, so size the sample for the precision you need (at about 2% prevalence, a 95% interval of ±0.5 points needs roughly 3,000 accounts).','Use the labelling budget efficiently with stratified sampling on the classifier score: oversample high-score strata, then weight each stratum back by its inverse sampling rate so the estimate stays unbiased with lower variance.','Control label quality: clear guidelines, double review of a subset, inter-rater agreement and adjudication of disagreements, since label noise biases the estimate.','Use the labelled sample to measure and calibrate the classifier\'s precision and recall, so the classifier can give a cheap daily trend that is re-anchored by periodic random samples.','Report prevalence with confidence intervals, alongside separate enforcement metrics such as the share of removals caught proactively, and watch for drift as attackers change tactics.']},
+{topic:'product', type:'open', id:'pr-price-increase', title:'Raise the subscription price?', diff:'Hard',
+ prompt:'A video streaming service wants to raise its standard plan from $12 to $14 a month. It has 20 million subscribers on the plan, with 3% monthly churn. How would you assess whether to do it?',
+ hint:'Work out the break-even points first, then think about how you would estimate the real response and who reacts most.',
+ points:['Break-even on current revenue: each retained subscriber pays 16.7% more ($2 on $12), so revenue holds as long as fewer than 1/7, about 14.3%, of subscribers leave ($240M a month needs at least about 17.1 million subscribers at $14).','Break-even on lifetime value: with value ≈ price / monthly churn, today\'s $12 / 0.03 = $400; at $14 the higher price pays off only if churn stays below 3.5% a month, so a lasting churn rise matters more than the one-off spike.','List the responses to estimate: a churn spike at announcement, persistently higher churn, downgrades to cheaper or ad-supported plans, lower conversion of new sign-ups and trials, and fewer returning subscribers.','Evidence: past price changes in other markets analysed with difference-in-differences against similar markets, plus surveys or conjoint studies, used with caution because stated willingness to pay is optimistic.','Testing: charging existing customers different prices raises fairness and trust problems, so prefer geo tests in comparable markets or tests on new sign-ups, and run them for several billing cycles to see churn properly.','Segment the risk: low-engagement and short-tenure subscribers and price-sensitive markets are most likely to leave; mitigations include notice periods, temporary grandfathering and a cheaper plan as a down-sell.','Recommend with ranges, not a point estimate, consider competitors\' prices and what the extra revenue funds, and set up monitoring of churn by cohort after the change.']},
+{topic:'product', type:'open', id:'pr-photo-storage-estimate', title:'Estimate daily photo storage', diff:'Easy',
+ prompt:'Estimate how much new storage a photo-sharing app with 500 million daily active users needs each day for uploaded photos. Talk through your assumptions.',
+ hint:'Write the answer as a product of a few factors, state each assumption with a reason, multiply, then sanity-check.',
+ points:['Clarify scope: photos only (not video), new storage per day, and whether stored copies and resized versions count.','Set up a formula: daily users × share who upload on a given day × photos per uploader × stored size per photo × number of copies.','Make assumptions explicit and reasoned: for example 20% of daily users upload on a given day (100 million people) at about 2 photos each, giving 200 million photos a day.','Size per photo: about 2 MB for a compressed full-size image, plus roughly 25% more for thumbnails and feed-sized versions, so about 2.5 MB, or about 500 TB a day.','Add replication for durability, for example 3 copies, giving about 1.5 PB a day, or roughly half an exabyte a year before growth.','Sanity-check and show sensitivity: name the assumptions that matter most (upload rate, photo size), give a range rather than one number, and mention peak versus average load, growth, deletions and cheaper storage tiers for old photos.']},
+{topic:'product', type:'open', id:'pr-aha-moment', title:'Is following 10 accounts the aha moment?', diff:'Medium',
+ prompt:'At a social network, users who follow at least 10 accounts in their first week are 3 times as likely to be active a month later as those who do not. A product manager wants to push every new user to follow 10 accounts during onboarding. What do you think?',
+ hint:'Ask whether following causes retention or just marks the users who were going to stay, and how you would find out.',
+ points:['This is correlation, not causation: motivated users both follow more and stay longer, so the threshold may simply mark intent.','Check confounders: acquisition channel, whether the user already has friends on the network, platform and country; see whether the gap holds within these segments, while remembering that adjusting still does not prove causation.','Question the threshold: plot retention against the number of follows to see where gains flatten, weigh how many users reach it against how much it predicts, and be wary of a threshold chosen by searching many cut-offs.','The value probably comes from a relevant feed, not the follow count itself; forcing follows of random accounts may hit the number without creating value (Goodhart\'s law).','Test causally: A/B test onboarding changes that raise follows, such as better suggestions, and judge them on month-one retention; the effect on retention divided by the effect on follows estimates the value of an extra follow (an instrumental-variable view).','Guardrails: onboarding drop-off from extra friction, unfollows soon after, feed engagement and spam-like following.']},
+{topic:'product', type:'open', id:'pr-ad-load', title:'Show more ads in the feed?', diff:'Medium',
+ prompt:'A social app\'s feed shows one ad for every 10 posts. The ads team proposes one in every 7. How would you evaluate the change?',
+ hint:'Weigh short-term revenue against long-term user cost, and think about how the ad auction and advertisers respond.',
+ points:['Revenue does not rise in proportion to the extra ad slots (about 43% more per post viewed): more supply in the auction can lower prices, the extra slots fill with weaker ads, and click rates per ad may fall.','User cost: fewer sessions, less time and shallower scrolling, which also means fewer total impressions; these effects build slowly as users learn, so a short test understates them.','Run a user-level A/B test for user effects plus a long-running holdout over months to measure the lasting effect on engagement, retention and revenue.','Advertiser side: treatment and control share the same budgets and auctions, and budget-limited advertisers will not spend more in total, so a user-level test overstates the revenue gain; check advertiser return on spend and consider budget-split designs.','Put both effects in one currency: estimate the long-term revenue value of a unit of engagement and compare it with the revenue gain.','Segment: new and light users are often more sensitive; consider ad load personalised by tolerance, and a minimum ad quality bar for the extra slots.','Recommend a decision with guardrails such as retention, time spent and ad-related hides or reports.']},
+{topic:'product', type:'open', id:'pr-creator-health', title:'Creator ecosystem health', diff:'Medium',
+ prompt:'A short-video app depends on creators to keep the feed fresh. How would you measure the health of its creator ecosystem, and what warning signs would you look for?',
+ hint:'Cover how many creators there are, whether they stay, how attention is spread among them and what they get back.',
+ points:['Explain why it matters: viewers stay for fresh, varied content, so creator health is a leading indicator of viewer health.','Supply: weekly active creators, uploads per creator, and the funnel from viewer to first upload to repeat creator.','Creator retention by cohort: the share of first-time creators who post again within two weeks, and what predicts it, such as the views and comments their first videos get.','Concentration: the share of views going to the top 1% of creators, and the share of new creators who reach a minimum audience; heavy concentration makes supply fragile and discourages newcomers.','Rewards: views, follower growth, comments and earnings per creator, especially for the middle tier, and churn among high-value creators.','The link to viewers: the share of viewing that goes to recent videos, the variety of creators each viewer watches and viewer satisfaction.','Warning signs include falling new-creator retention, rising concentration, fewer uploads from mid-tier creators and creators moving elsewhere; ranking changes should be tested for effects on both creators and viewers.']},
+{topic:'product', type:'open', id:'pr-subscription-churn', title:'Subscription churn went up', diff:'Medium',
+ prompt:'Monthly churn on a cloud storage product\'s paid plan rose from 4% to 5% over the last quarter. How would you investigate?',
+ hint:'Split churn into its kinds and its mix of subscribers before looking for a product cause.',
+ points:['Confirm the definition and the data: how churn is calculated (for example cancellations divided by subscribers at the start of the month), and any change to billing systems or how cancellations are logged.','Split voluntary from involuntary churn: failed payments from expired cards, a payment processor problem or a change to retry logic can explain a large share.','Check for mix shift: new subscribers churn more than long-tenured ones, so a big acquisition push or a promotional cohort coming off its discount can raise churn with no product change; compare churn within tenure cohorts and account for when annual plans renew.','Segment by plan, country, billing channel (web or app store), acquisition channel and usage level.','Look at behaviour before cancelling: storage used, devices syncing and recent activity, support tickets about sync problems, and cancellation survey reasons.','Check internal and external changes: price or quota changes, product releases, outages, and competitors offering more free storage.','Size how much of the 1-point rise each driver explains, then recommend fixes such as better payment retries or win-back offers, and monitor churn by cohort.']},
+{topic:'product', type:'open', id:'pr-active-user-definition', title:'Two definitions of an active user', diff:'Easy',
+ prompt:'At a social network, one team counts a daily active user as anyone who opens the app. Another counts only users who view at least 5 posts or send a message. How would you choose between them?',
+ hint:'Agree what a good definition needs to do, then test both against those criteria with historical data.',
+ points:['Set the criteria: it should reflect real value to the user, predict retention and revenue, be hard to game, be simple to explain and stay comparable over time and across platforms.','Opening the app counts accidental opens and notification taps that bounce straight away, and it can be inflated by sending more notifications.','The stricter definition is closer to value, but its threshold is arbitrary, it misses legitimate light use such as reading messages without sending one, and product changes like larger posts can move it mechanically.','Test both on historical data: how many users differ, which better predicts retention 28 days later, how stable each is, and how each responded to past launches.','A common outcome is to keep a broad definition for reporting consistency and track a stricter "engaged user" metric for product decisions.','Whichever is chosen, document it, backfill its history so trends stay comparable, and review it as the product changes.']},
 // ---------- Machine learning ----------
 {topic:'ml', type:'open', id:'ml-bias-variance', title:'Bias-variance trade-off', diff:'Easy',
  prompt:'Explain the bias-variance trade-off. How do you tell which one is hurting your model, and what do you do about each?',
@@ -454,7 +1369,71 @@ def fill_by_group(df):
 {topic:'ml', type:'open', id:'ml-data-leakage', title:'Great offline, poor in production', diff:'Medium',
  prompt:'Your churn model has an AUC of 0.98 offline but performs poorly in production. What might have happened?',
  hint:'An AUC that high usually means the model saw something it shouldn\'t have.',
- points:['Target leakage: features that encode the outcome or are only known after it, such as an account-closed date or a cancellation survey.','Temporal leakage: a random split instead of a time-based split, or features computed with future data.','Preprocessing leakage: scaling, imputation, target encoding or oversampling fitted on all the data before splitting.','The same users appearing in both training and test sets.','Training-serving skew: features computed differently in production, or not available at prediction time; data drift since training.','Fix with time-based validation, an audit of when each feature is available, pipelines fitted only on training folds, and monitoring.']}
+ points:['Target leakage: features that encode the outcome or are only known after it, such as an account-closed date or a cancellation survey.','Temporal leakage: a random split instead of a time-based split, or features computed with future data.','Preprocessing leakage: scaling, imputation, target encoding or oversampling fitted on all the data before splitting.','The same users appearing in both training and test sets.','Training-serving skew: features computed differently in production, or not available at prediction time; data drift since training.','Fix with time-based validation, an audit of when each feature is available, pipelines fitted only on training folds, and monitoring.']},
+{topic:'ml', type:'open', id:'ml-embeddings', title:'What an embedding is and how it is used', diff:'Easy',
+ prompt:'What is an embedding? Explain how the search team at an online marketplace could learn item embeddings and use them for search and recommendations.',
+ hint:'Define the idea, then cover how embeddings are learnt, what they are used for and the practical catches.',
+ points:['An embedding is a dense, low-dimensional learnt vector for an entity (word, item, user, query) placed so that similar entities are close, measured by dot product or cosine similarity. It replaces a sparse one-hot encoding of a high-cardinality ID.','They are learnt as a by-product of a training task: word2vec-style models on co-occurrence (items viewed in the same session treated like words in a sentence), matrix factorisation of user-item interactions, or two-tower models trained with a contrastive loss on query-item or user-item pairs (engaged items as positives, in-batch or sampled negatives). Pretrained text and image encoders are another source.','Retrieval: embed the query or user and find the nearest item vectors with approximate nearest neighbour search (e.g. HNSW graphs or product quantisation), which returns candidates from millions of items within milliseconds.','Semantic matching: queries and items share one space, so "sofa" can match "couch" with no word overlap. Often combined with lexical retrieval such as BM25 in a hybrid system.','Other uses: "similar items" modules, features for a downstream ranking model, clustering and near-duplicate detection.','Practical issues: vectors from different training runs are not comparable, so re-index everything together; new items with no interactions need content-based encoders; evaluate with recall@k offline and an online test; embeddings can absorb popularity bias from the training data.']},
+{topic:'ml', type:'open', id:'ml-missing-data', title:'Handling missing values', diff:'Easy',
+ prompt:'You are training a churn model for a cloud storage product. 30% of users have no value for `company_size` and 2% have no value for `days_since_last_login`. How would you handle the missing data?',
+ hint:'Find out why values are missing before choosing between dropping, imputing and letting the model handle them.',
+ points:['First ask why the values are missing: completely at random, at random given other features, or not at random. Missingness is often informative; a missing company size may simply mean a personal account. Compare churn rates for rows with and without the value.','Check the pattern: which features and segments, whether it changed over time (a pipeline bug?), and whether the value will also be missing at prediction time.','Dropping rows is only safe when few rows are affected and missingness is random; otherwise it biases the sample and wastes data. Drop a feature only if it is mostly missing and carries no signal.','Simple imputation: median or mode for numeric values, an explicit "unknown" category for categorical ones, plus a binary missing-indicator feature so the model can use the fact that the value was missing.','Model-based imputation (k-nearest neighbours, iterative imputation such as MICE) when missingness depends on other observed features. Many gradient boosting libraries (XGBoost, LightGBM) handle missing values natively by learning which branch they go down.','Fit imputers on the training data only, inside the modelling pipeline, to avoid leakage, and apply exactly the same transformation at serving time. Compare strategies on validation performance.']},
+{topic:'ml', type:'open', id:'ml-ranking-metrics', title:'NDCG, MAP or MRR?', diff:'Easy',
+ prompt:'The search team at an online marketplace asks which offline metric to use for its ranking model: MRR, MAP or NDCG. Explain each and when you would pick it.',
+ hint:'Define each metric, then match it to the kind of relevance labels and to what the user is trying to do.',
+ points:['MRR (mean reciprocal rank): the average over queries of 1/rank of the first relevant result. It suits tasks with one right answer, such as navigational search or looking up a known item, and ignores everything after the first hit.','MAP (mean average precision): for each query, average the precision@k at the rank k of each relevant result (usually dividing by the total number of relevant items), then average over queries. It uses binary relevance and rewards ranking all relevant items high, so it suits tasks where users want many relevant results.','NDCG@k: graded relevance gains discounted by log2(rank + 1), divided by the DCG of the ideal ordering so it lies between 0 and 1 and is comparable across queries. It suits graded labels (purchase > add to cart > click) and pages where the top few slots matter most.','All three are position-aware, unlike precision@k and recall@k, which ignore the order within the top k.','Choose k to match what users actually see, and choose the metric from the label type (binary or graded) and the user task; report more than one.','Caveats: the metric is only as good as the relevance labels (human judgements vs clicks, which carry position bias), queries with no relevant results must be handled consistently, and the offline metric should be checked against online outcomes from past launches.']},
+{topic:'ml', type:'num', id:'ml-ndcg-calc', title:'Compute NDCG@5', diff:'Medium',
+ prompt:'A search engine for an online marketplace shows five results for a query. Human raters scored their relevance from 0 to 3. In the order shown, the scores are 2, 3, 0, 1, 2. These are the only judged results for this query.\n\nCompute NDCG@5, using DCG = Σ rel_i / log2(i + 1), where i is the position starting at 1.', ans:(2 + 3/Math.log2(3) + 1/Math.log2(5) + 2/Math.log2(6)) / (3 + 2/Math.log2(3) + 1 + 1/Math.log2(5)), tol:0.005,
+ hint:'Compute DCG for the order shown, then for the same scores sorted from best to worst, and divide.',
+ sol:'Discounts log2(i + 1) for positions 1 to 5: 1, 1.585, 2, 2.322, 2.585.\n\nDCG (shown order 2, 3, 0, 1, 2) = 2/1 + 3/1.585 + 0/2 + 1/2.322 + 2/2.585 = 2 + 1.893 + 0 + 0.431 + 0.774 = 5.097.\n\nIdeal order 3, 2, 2, 1, 0: IDCG = 3/1 + 2/1.585 + 2/2 + 1/2.322 + 0 = 3 + 1.262 + 1 + 0.431 = 5.693.\n\nNDCG@5 = 5.097 / 5.693 = **0.895**.\n\nAnother common form uses gain 2^rel − 1 instead of rel, which weights highly relevant results more; always state which one you use.'},
+{topic:'ml', type:'open', id:'ml-cold-start', title:'Cold start for users and items', diff:'Easy',
+ prompt:'A music streaming app recommends songs with collaborative filtering. What would you recommend to a brand-new user, and how would you make sure newly released songs get recommended?',
+ hint:'Explain why collaborative filtering fails here, then treat new users and new items separately, and finish with exploration and evaluation.',
+ points:['Collaborative filtering learns from the interaction history, so new users and new items have no interactions and no learnt embedding to score them with.','New users: start with popular or trending songs for their country, language, device and sign-up channel; ask for favourite genres or artists during onboarding; and react quickly to the first few plays and skips with session-based or real-time updates.','New items: use content features (audio features, genre, artist, release metadata, text or audio embeddings) to place the song near similar songs, for example with a model trained to predict collaborative embeddings from content; draw on the artist\'s existing audience.','Use a hybrid model in which content and context features sit alongside ID embeddings, so the model can score items with no history and the ID signal takes over as data accumulates.','Explore: reserve a small share of impressions for new songs (epsilon-greedy, Thompson sampling or a freshness boost) to collect feedback; without it the feedback loop never shows them.','Evaluate cold-start segments separately (new users\' early retention, new songs\' plays and time to first listens) and track catalogue coverage, not just the overall metric.']},
+{topic:'ml', type:'open', id:'ml-calibration', title:'Calibration and when it matters', diff:'Medium',
+ prompt:'What does it mean for a classifier to be well calibrated? The ads team at a search engine uses a click-prediction model in its auction. Explain why calibration matters there, and how you would check and fix it.',
+ hint:'Separate calibration from ranking quality, then explain when the probability itself is used, and how to measure and repair it.',
+ points:['A model is calibrated when, among cases given a predicted probability p, a fraction p are actually positive. This is separate from discrimination: AUC is unchanged by any monotone transformation of the scores, so a model can rank well and still be badly calibrated.','It matters when the probability itself is used, not just the order. In an ads auction, ads are ranked by bid × predicted click rate and prices depend on it, so miscalibration changes who wins and what advertisers pay. It also matters for expected-value decisions, thresholds set from costs, and combining outputs from several models.','Common causes: negative downsampling or class weights (if negatives were kept at rate w, correct with q = p / (p + (1 − p) / w)), boosted trees and overconfident neural networks, overfitting, and distribution shift after training.','Check with a reliability diagram (bin the predictions and compare the mean prediction with the observed rate in each bin), log loss or Brier score, expected calibration error, and the ratio of total predicted clicks to actual clicks, overall and by segment such as advertiser, ad position and device.','Fix with Platt scaling (a logistic regression on the score), isotonic regression (more flexible but needs more data) or temperature scaling for neural networks, fitted on held-out data rather than the training set.','Monitor calibration after every retrain and over time, because drift breaks it even when ranking quality holds.']},
+{topic:'ml', type:'open', id:'ml-feature-importance', title:'Explaining a model: permutation importance vs SHAP', diff:'Medium',
+ prompt:'Product managers ask which factors drive the predictions of your gradient-boosted churn model for a subscription video streaming service. Compare the model\'s built-in feature importance, permutation importance and SHAP values, and explain the pitfalls of each.',
+ hint:'Describe how each is computed, what each answers, and what goes wrong with correlated features and causal readings.',
+ points:['Built-in (gain or split-count) importance comes free from the trees, but it is computed on the training data, the gain and split-count versions can disagree, and impurity-based measures tend to favour continuous and high-cardinality features.','Permutation importance: the drop in a validation metric when one feature\'s values are shuffled. It is model-agnostic and measured on held-out data, but it is noisy (repeat the shuffles), and with correlated features shuffling creates unrealistic rows and the model can fall back on the correlated partner, so both can look less important than they are.','SHAP values come from Shapley values in game theory: each prediction is split additively into feature contributions that sum to the prediction minus the average prediction. They give local explanations, a global ranking by mean |SHAP|, and dependence plots that show direction; TreeSHAP computes them exactly and quickly for tree models.','SHAP pitfalls: with correlated features, credit is shared or shifted depending on the background data and on whether the interventional or conditional version is used; values are often on the log-odds scale; and they explain the model, not the world.','Importance is not causation: a feature can predict churn because it is a symptom (fewer logins before cancelling). Deciding what to change in the product needs experiments or causal analysis.','Good practice: group correlated features and measure or permute them together, check that the rankings are stable across retrains or bootstrap samples, and present the direction of effects, not just a ranked list.']},
+{topic:'ml', type:'open', id:'ml-skewed-target-loss', title:'Loss for a skewed target like revenue', diff:'Medium',
+ prompt:'You need to predict each customer\'s spend over the next 90 days for an online marketplace. Most customers spend nothing and a few spend thousands. Which loss function and model set-up would you choose, and why?',
+ hint:'Start from the shape of the target and how the prediction will be used, then compare transforms, two-part models and distribution-based losses.',
+ points:['The target is zero-inflated with a heavy right tail. Plain squared error is dominated by a few big spenders and gives unstable fits. Ask how the prediction is used: ranking customers for a campaign only needs a good order, while forecasting total revenue needs an unbiased mean.','Training on log(1 + y) with squared error tames the tail, but it estimates something closer to a geometric mean; transforming back with exp(pred) − 1 underestimates the mean (retransformation bias), so totals come out too low unless corrected, for example with a smearing estimate.','Two-part (hurdle) model: expected spend = P(spend > 0) × E[spend | spend > 0], with a classifier for the first part and a regression for the second, for example with a gamma or log-normal model on the positive amounts.','Distribution-based losses: Tweedie deviance with power between 1 and 2 (compound Poisson-gamma) handles exact zeros and a skewed positive part with a log link, and gradient boosting libraries support it; Poisson or gamma deviance are alternatives. These target the mean.','Absolute error targets the median, which is 0 here when most customers spend nothing, so it is useless for revenue; Huber loss reduces the pull of outliers; quantile loss is for upper or lower bounds.','Evaluate in line with the use: bias of total predicted vs actual spend overall and by segment, calibration by decile of prediction, deviance or MAE, and lift or Gini if the goal is targeting.']},
+{topic:'ml', type:'open', id:'ml-clustering-eval', title:'Is this customer segmentation any good?', diff:'Medium',
+ prompt:'The marketing team at a music streaming app wants you to segment subscribers with k-means on their usage data. How would you choose the number of clusters, and how would you judge whether the segmentation is any good?',
+ hint:'Cover data preparation, internal metrics, stability, and whether the segments are interpretable and useful to the business.',
+ points:['Prepare the data: pick features that match the business goal, scale them (k-means uses Euclidean distance, so large-scale features dominate), log-transform skewed usage counts, reduce redundant correlated features (e.g. with PCA), and deal with outliers, which pull centroids.','Internal metrics to guide k: within-cluster sum of squares with the elbow method, the silhouette score (from −1 to 1, comparing cohesion with separation), Davies-Bouldin or Calinski-Harabasz. They guide the choice rather than settle it, and they favour compact, roughly spherical clusters.','Stability: rerun with different seeds (k-means++ initialisation), on bootstrap samples and on different time periods, and compare assignments with the adjusted Rand index. Segments that move around are not real structure.','Interpretability: profile each cluster (size, centroid, distinguishing features), give it a name, and avoid tiny or near-duplicate clusters.','External validation: check that the segments differ on outcomes not used to build them, such as churn, lifetime value or response to past campaigns.','Usefulness: each segment should call for a different action. Ultimately test it, e.g. an A/B test of segment-targeted campaigns against a single campaign. If k-means assumptions fail, consider Gaussian mixtures, HDBSCAN, hierarchical clustering or k-prototypes for categorical data.']},
+{topic:'ml', type:'open', id:'ml-drift-monitoring', title:'Monitoring a model in production', diff:'Medium',
+ prompt:'Six months ago you deployed a model at an online marketplace that predicts whether an order will be returned. Returns are only known up to 30 days after delivery. How would you monitor the model, and how would you detect and respond to drift?',
+ hint:'Separate data quality, input drift, prediction drift and performance, and deal with the delayed labels.',
+ points:['Name the failure types: data (covariate) drift where P(X) changes, concept drift where P(y | X) changes, label shift where the base rate changes, and pipeline bugs, which are the most common cause of sudden breaks.','Data quality checks on every feature: schema, null rate, range, category cardinality, volume and freshness, plus parity between the features computed online and those used in training.','Distribution drift: compare live feature and prediction-score distributions with a training-time reference using population stability index (PSI), Kolmogorov-Smirnov tests or Jensen-Shannon divergence. With large volumes tests flag trivial shifts, so alert on effect size, sustained shifts and important features.','Performance once labels arrive: AUC, log loss and calibration by segment, with the 30-day label delay in mind. Until then, watch proxies such as the score distribution and the predicted return rate against the historical rate.','Slice by segment (new categories, regions, sellers) and track the business metric the model drives, because averages hide local breakage.','Respond: find the root cause (bug or real shift), retrain on recent data on a schedule or when triggered, validate the new model against the current one on recent data (shadow mode or champion-challenger) before promoting, and keep a fallback. Version data, features and models so results can be reproduced.']},
+{topic:'ml', type:'open', id:'ml-eta-features', title:'Features for delivery-time prediction', diff:'Medium',
+ prompt:'A food-delivery app shows customers an estimated delivery time when they place an order. How would you build the model: what features would you use, and how would you train and evaluate it?',
+ hint:'Break delivery time into its stages, build features for each from what is known at order time, then pick a loss that reflects the cost of being late.',
+ points:['Decompose the target: food preparation, courier assignment and travel to the restaurant, waiting at pickup, travel to the customer and the hand-over. Model the stages separately or build features for each into one model.','Restaurant and order features: number and type of items, the restaurant\'s historical preparation time at this hour and day (rolling means and percentiles), and its current queue of open orders.','Real-time marketplace features: available couriers nearby, orders in progress, the courier-to-order ratio and recent delays in the area, all computed as of order time.','Route and context features: road distance and travel time from a routing engine (not straight-line distance), time of day, day of week, holidays, weather and traffic, plus drop-off history at that address or building.','Avoid leakage: only use information available when the estimate is shown (not the courier assigned later or the actual pickup time), build aggregates with point-in-time-correct joins, and split by time.','Loss and evaluation: being late hurts more than being early, so consider quantile loss or showing a range; report MAE, the share of orders within a few minutes of the estimate, mean signed error (bias) and the late rate, by distance, city and peak hours.','Test online, because the estimate changes behaviour: too short raises lateness and complaints, too long loses orders. Measure conversion, lateness and satisfaction in an A/B test.']},
+{topic:'ml', type:'open', id:'ml-metric-anomalies', title:'Alerting on unusual metric movements', diff:'Medium',
+ prompt:'A social network tracks thousands of hourly metrics, such as sign-ups and posts by country and platform. Only a handful of past incidents have been labelled. Design a system that alerts the team when a metric behaves abnormally.',
+ hint:'Model what each series should look like, decide when a deviation is worth an alert, and use the few labels to tune and evaluate.',
+ points:['Define what is worth an alert and the cost of misses against false alarms; alert fatigue is the main way these systems fail. With few labels, the approach is mostly unsupervised.','Model the expected value, including trend, daily and weekly seasonality and holidays: for example the same hour last week, seasonal decomposition (STL) or exponential smoothing. Flag points outside a prediction interval. A plain z-score on raw values fails on seasonal data.','Use robust statistics (median and MAD instead of mean and standard deviation) and exclude past incidents from the baseline so that old anomalies do not widen the thresholds.','Control false alarms across thousands of series: require persistence over several points, a minimum absolute change and volume, thresholds tuned per series, and ranking by impact. Alert at aggregate levels and then drill down to find the slice responsible.','Check the data first: late or missing data and logging changes cause many alerts, so monitor freshness and completeness separately from real behaviour changes.','Use the labels for tuning and evaluation: measure precision and recall on past incidents and on synthetic anomalies injected into history, and collect feedback from alert triage to build more labels. Multivariate methods (isolation forest, autoencoders) can catch joint anomalies.']},
+{topic:'ml', type:'open', id:'ml-offline-online-gap', title:'Offline metric up, A/B test flat', diff:'Hard',
+ prompt:'Your new ranking model for the restaurant list in a food-delivery app raises offline AUC from 0.80 to 0.82, but the A/B test shows no change in orders per user. What could explain this, and what would you do next?',
+ hint:'Check the experiment, then the gap between the offline metric and the online goal, then the data and serving pipeline.',
+ points:['Check the experiment first: power for the size of effect expected, sample ratio mismatch, whether treatment users were actually served the new model, dilution (how many sessions reach the changed surface) and duration.','Metric mismatch: AUC over all impressions compares pairs across users and positions, while users only see the top few results. A gain in global AUC may come from ordering items low in the list or across users, which does not change what anyone sees. Per-session metrics such as NDCG@k on orders fit better.','Logged data reflects the old model: it only contains items the old model showed, with position bias, so offline gains may not transfer. Off-policy evaluation or interleaving gives a better read.','Training-serving skew: features computed differently online, stale features, or timeouts that fall back to defaults. Log online features and scores and compare them with offline replays for the same requests.','Real but small effects: measure how often the top results actually change. Downstream rules or re-ranking may override the model, and the model may shift orders between restaurants without adding orders overall.','The offline gain may be noise or leakage: check its confidence interval and evaluate on a later time window.','Next steps: look at intermediate metrics (click-through on top slots, conversion per session) and segments, use interleaving for sensitivity, and align the offline metric with the online goal by tracking how offline and online results agreed on past launches.']},
+{topic:'ml', type:'open', id:'ml-position-bias', title:'Position bias and feedback loops', diff:'Hard',
+ prompt:'A social network trains its feed-ranking model on logged impressions: posts a user clicked are positives and posts shown but not clicked are negatives. What biases does this training data have, and how would you correct for them?',
+ hint:'Name the biases, explain how they feed back into the next model, then cover estimating and correcting them and evaluating without them.',
+ points:['Position bias: posts shown higher get more clicks whatever their relevance, because users look at top positions more. A naive model learns what the old ranker put at the top, not what users value.','Selection bias and the feedback loop: only posts the previous model chose to show get labels, so each new model is trained on its predecessor\'s choices and reinforces them, with popular content getting richer and diversity shrinking.','Not clicked is not the same as not relevant: the user may never have seen the post. Use viewport impressions (actually on screen) as negatives rather than everything that was loaded.','Estimate position bias with small randomised experiments, such as randomly swapping the posts at two positions on a slice of traffic, or with click models based on the examination hypothesis: P(click) = P(examined | position) × P(relevant).','Correct it with inverse propensity weighting (weight each click by 1 / P(examined at its position)), or by including position as a training feature (or a separate shallow tower) and fixing it to a constant at serving time.','Break the loop with exploration traffic (epsilon-greedy or Thompson sampling) and log serving propensities, so off-policy estimators such as inverse propensity scoring or doubly robust can evaluate new policies.','Offline metrics computed on the same biased logs inherit the bias; evaluate on randomised traffic or with online A/B tests and interleaving.']},
+{topic:'ml', type:'open', id:'ml-video-recs', title:'Design a video recommender', diff:'Hard',
+ prompt:'Design the system that recommends videos on the home page of a video streaming service with millions of videos and tens of millions of users. Walk through the architecture, the model, the features and how you would measure success.',
+ hint:'Agree the objective, then go through candidate generation, ranking and re-ranking, the training data, and offline and online evaluation.',
+ points:['Clarify the objective: not raw clicks, which reward clickbait, but satisfied watching and long-term retention. Define the labels (e.g. watched a meaningful share of the video, watch time) and negative signals (quick abandons, dislikes), plus constraints such as latency.','Multi-stage architecture: candidate generation pulls hundreds to thousands of videos from millions with cheap methods from several sources (two-tower embeddings with approximate nearest neighbour search, co-watch, subscriptions, trending); a heavier ranking model scores them; re-ranking adds diversity, freshness and business rules.','Ranking model: a gradient-boosted or deep model, often multi-task, predicting click, expected watch time and satisfaction signals, combined into one score with weights tuned to the business goal.','Features: user (watch history embeddings, recent activity, language, device, time of day), video (topic, length, age, popularity, creator, content embeddings), user-video crosses (history with this creator, similarity to recent watches) and context.','Training data: logged impressions carry position bias and a feedback loop, so log propensities, keep some exploration traffic, and split by time. Handle cold start with content features and exploration for new videos and users.','Offline evaluation: recall@k for candidate generation; NDCG, AUC and log loss for ranking on a later time window, remembering that logged data favours the current system.','Online: A/B test on watch time per user, return visits and retention, with guardrails on diversity, creator coverage, latency and user satisfaction surveys or complaints.']},
+{topic:'ml', type:'open', id:'ml-demand-forecast', title:'Demand forecast for warehouses', diff:'Hard',
+ prompt:'An online retailer wants to forecast daily demand for each product at each of its 50 warehouses for the next four weeks, to plan inventory. How would you design the forecasting system?',
+ hint:'Start from the inventory decision, then cover baselines, the model and features, sparse series, backtesting and running it in production.',
+ points:['Start from the decision: replenishment, so the horizon matches supplier lead time and the grain is product × warehouse × day. Stockouts and overstock cost different amounts, so forecast quantiles (e.g. the 90th percentile) and not just the mean. Sales are censored by stockouts, so treat stockout days as missing or model unconstrained demand.','Baselines every model must beat: seasonal naive (same day last week), moving averages and exponential smoothing.','Model: a global model across all series, such as gradient boosting with lag features or a deep forecasting model, which shares information across sparse and new products; per-series methods (ETS, ARIMA) can suit stable high-volume items. Reconcile forecasts across the product and region hierarchy.','Features: lags and rolling statistics that respect the horizon (lags at least as long as the horizon, or a recursive or direct multi-step strategy), calendar effects (day of week, holidays, paydays), price and planned promotions (known in advance), product attributes, regional effects and weather.','Intermittent demand: many product-warehouse pairs sell nothing most days. Use Croston-type methods, Poisson or Tweedie losses, or forecast at a higher level and split by historical shares. Forecast new products from similar ones.','Validate with rolling-origin backtests over several cut-off dates, never random splits. Use WAPE or weighted MAE (MAPE breaks on zeros), bias and pinball loss for quantiles, by segment and horizon.','In production: retrain regularly, monitor accuracy and bias, let planners override for known events, and judge success on business outcomes such as stockout rate, fill rate and inventory holding cost.']},
 ];
 
 if (typeof module !== 'undefined') module.exports = { SEED, TABLES, SCHEMA_TEXT, TOPICS, TNAME, Q };
