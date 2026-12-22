@@ -1,4 +1,5 @@
-# Runs tests/run.js on every pull request and every push to main.
+# Runs both test suites on every pull request and every push to main:
+# tests/run.js (question data and answer checkers) and tests/browser (the real page).
 name: Tests
 
 on:
@@ -33,3 +34,33 @@ jobs:
 
       - name: Run tests
         run: node tests/run.js
+
+  # Drives the real page in Chromium (tests/browser). sql.js and Pyodide load from their CDNs.
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install Playwright and Chromium
+        run: |
+          npm ci --no-audit --no-fund
+          npx playwright install --with-deps chromium
+
+      - name: Run browser tests
+        run: npm run test:browser
+
+      - name: Keep the report if a test failed
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 14

@@ -34,6 +34,7 @@ python3 -m http.server
 | `check.js` | running code and checking answers; no page code, so the tests can load it |
 | `app.js` | everything else: problem list, workspace, editor, the worker that runs code, saving progress |
 | `tests/run.js` | checks for the question bank and the answer checkers |
+| `tests/browser/` | browser tests of the real page |
 
 Libraries load from CDNs at pinned versions: CodeMirror 5, sql.js and Pyodide.
 
@@ -56,7 +57,7 @@ node tests/run.js
 
 You need Node 18 or later, the `sqlite3` command and `python3`. Questions that use pandas are skipped if pandas isn't installed. Nothing needs to be installed from npm.
 
-GitHub Actions runs the tests on every pull request and every push to `main` ([`.github/workflows/test.yml`](.github/workflows/test.yml)). There, a skipped check counts as a failure.
+GitHub Actions runs these checks and the browser tests below on every pull request and every push to `main` ([`.github/workflows/test.yml`](.github/workflows/test.yml)). There, a skipped check counts as a failure.
 
 The tests check that:
 
@@ -67,6 +68,25 @@ The tests check that:
 - the SQL checker catches wrong values, rows, columns and order
 
 The tests can't tell whether a probability answer is mathematically right, only that it's a valid number. Check new ones by hand.
+
+### Browser tests
+
+`tests/browser/` drives the real page in Chromium with [Playwright](https://playwright.dev). It checks that:
+
+- every SQL and Python reference solution is accepted in the browser (pandas included)
+- wrong answers and errors get the right verdict
+- a query or loop that never ends is stopped with "Time Limit Exceeded", and the next run works
+- rounded probability answers pass
+- drafts and progress survive moving on and reloading
+- open questions work without Claude
+
+```sh
+npm ci                                # once: installs Playwright
+npx playwright install chromium       # once: downloads Chromium
+npm run test:browser
+```
+
+The page downloads sql.js and Pyodide from their CDNs, so these tests need internet access and take a few minutes. The site itself doesn't need npm: `package.json` is only for the tests.
 
 ## Deploy
 

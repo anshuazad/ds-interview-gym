@@ -1,0 +1,12 @@
+{
+  "name": "ds-interview-gym",
+  "private": true,
+  "description": "Tooling for tests only: the site itself has no build step or dependencies.",
+  "scripts": {
+    "test": "node tests/run.js",
+    "test:browser": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2"
+  }
+}
