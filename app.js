@@ -250,8 +250,10 @@ function draftChanged(v, key = 'a') {
 addEventListener('pagehide', flush);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flush(); });
 if (window.CodeMirror) {
+  // Input goes through an editable div, not CodeMirror's hidden textarea: password-manager extensions
+  // treat that textarea as a login field and pop up over the editor.
   cm = CodeMirror($('edhost'), {
-    theme: 'gym', lineNumbers: true, indentUnit: 4, tabSize: 4, indentWithTabs: false, matchBrackets: true, autoCloseBrackets: true,
+    inputStyle: 'contenteditable', theme: 'gym', lineNumbers: true, indentUnit: 4, tabSize: 4, indentWithTabs: false, matchBrackets: true, autoCloseBrackets: true,
     extraKeys: {
       Tab: c => c.somethingSelected() ? c.indentSelection('add') : c.execCommand('insertSoftTab'),
       'Shift-Tab': 'indentLess',
@@ -264,7 +266,7 @@ if (window.CodeMirror) {
   cm.on('change', (c, ch) => { if (ch.origin !== 'setValue') draftChanged(c.getValue()); });
 } else {
   ta = document.createElement('textarea');
-  ta.className = 'fallback'; ta.spellcheck = false; ta.setAttribute('aria-label', 'Code editor');
+  ta.className = 'fallback'; ta.spellcheck = false; ta.autocomplete = 'off'; ta.setAttribute('aria-label', 'Code editor');
   $('edhost').append(ta);
   ta.addEventListener('input', () => draftChanged(ta.value));
   ta.addEventListener('keydown', e => {
@@ -346,7 +348,7 @@ function renderRight(draft, notes) {
     $('ans').value = draft ?? rec.a ?? '';
     $('notes').value = notes ?? rec.n ?? '';
   } else {
-    $('alt').innerHTML = '<label for="prose">Your answer</label><textarea id="prose" placeholder="Answer as you would out loud in the interview: structure first, then detail."></textarea><p class="muted" id="wc"></p>';
+    $('alt').innerHTML = '<label for="prose">Your answer</label><textarea id="prose" autocomplete="off" placeholder="Answer as you would out loud in the interview: structure first, then detail."></textarea><p class="muted" id="wc"></p>';
     $('prose').value = draft ?? rec.a ?? '';
     wordCount();
   }

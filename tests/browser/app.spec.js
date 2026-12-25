@@ -124,12 +124,23 @@ test('Drafts survive moving straight on and reloading', async ({ page }) => {
 test('Reset restores the starter code and it stays restored', async ({ page }) => {
   const q = byId('py-moving-average');
   await openProblem(page, q.id);
-  await page.locator('.CodeMirror textarea').focus();
+  await page.locator('.CodeMirror-code').click();
   await page.keyboard.type('# my attempt');
+  await expect.poll(() => page.locator('.CodeMirror').evaluate(el => el.CodeMirror.getValue())).toContain('# my attempt');
   await page.locator('#reset').click();
   await page.waitForTimeout(1500);                     // past the save delay of the typed edit
   await page.reload();
   await expect.poll(() => page.locator('.CodeMirror').evaluate(el => el.CodeMirror.getValue())).toBe(q.starter);
+});
+
+test('the code editor takes typing without a textarea for password managers to latch on to', async ({ page }) => {
+  await openProblem(page, 'sql-never-ordered');
+  await expect(page.locator('#edhost textarea')).toHaveCount(0);
+  await page.locator('.CodeMirror-code').click();
+  await page.keyboard.type('SELECT 1');
+  await page.keyboard.press('Enter');
+  await page.keyboard.type('-- next line');
+  await expect.poll(() => page.locator('.CodeMirror').evaluate(el => el.CodeMirror.getValue())).toBe('SELECT 1\n-- next line');
 });
 
 test('Open questions without Claude show key points and can be marked solved', async ({ page }) => {
