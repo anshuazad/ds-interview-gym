@@ -141,6 +141,7 @@ test('the code editor takes typing without a textarea for password managers to l
   await page.keyboard.press('Enter');
   await page.keyboard.type('-- next line');
   await expect.poll(() => page.locator('.CodeMirror').evaluate(el => el.CodeMirror.getValue())).toBe('SELECT 1\n-- next line');
+  await expect(page.locator('.CodeMirror-code')).toHaveCSS('outline-style', 'none');
 });
 
 test('Open questions without Claude show key points and can be marked solved', async ({ page }) => {

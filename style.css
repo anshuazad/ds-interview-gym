@@ -87,6 +87,8 @@ pre.code{background:var(--pane2);padding:12px;border-radius:8px;margin:6px 0 12p
 .cm-s-gym .CodeMirror-gutters{background:var(--pane);border-right:0}
 .cm-s-gym .CodeMirror-linenumber{color:var(--mute);opacity:.75;padding:0 10px 0 6px}
 .cm-s-gym .CodeMirror-cursor{border-left:2px solid var(--ink)}
+/* The editor takes input through this div, and its blinking cursor already shows focus. */
+.cm-s-gym .CodeMirror-code{outline:none}
 .cm-s-gym .CodeMirror-selected,.cm-s-gym.CodeMirror-focused .CodeMirror-selected{background:var(--sel)}
 .cm-s-gym .cm-keyword{color:var(--kw)}.cm-s-gym .cm-string,.cm-s-gym .cm-string-2{color:var(--str)}.cm-s-gym .cm-number,.cm-s-gym .cm-atom{color:var(--numc)}.cm-s-gym .cm-comment{color:var(--mute);font-style:italic}.cm-s-gym .cm-def,.cm-s-gym .cm-variable-2,.cm-s-gym .cm-property{color:var(--fn)}.cm-s-gym .cm-builtin,.cm-s-gym .cm-type{color:var(--bi)}.cm-s-gym .cm-operator,.cm-s-gym .cm-variable{color:var(--ink)}
 .cm-s-gym .CodeMirror-matchingbracket{color:var(--ok)!important;text-decoration:underline}
