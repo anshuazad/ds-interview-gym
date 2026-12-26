@@ -84,6 +84,30 @@ test('the description keeps its scroll position while you type and run', async (
   expect(await top()).toBe(y);
 });
 
+test('the clock stops when a problem is solved and shows the time it took when reopened', async ({ page }) => {
+  const q = byId('sql-never-ordered'), clock = page.locator('#clock');
+  await openProblem(page, q.id);
+  await expect(clock).not.toHaveClass(/done/);
+  await page.waitForTimeout(2200);
+  await setCode(page, q.sol);
+  await submit(page, 'Accepted');
+  await expect(clock).toHaveClass(/done/);
+  const t = await clock.textContent();
+  expect(t).toMatch(/^0:0[2-9]$/);
+  await page.waitForTimeout(2200);
+  await expect(clock).toHaveText(t);                    // stopped
+  await setCode(page, 'SELECT 1');
+  await submit(page, 'Wrong Answer');                    // a later wrong answer keeps it solved and stopped
+  await expect(clock).toHaveText(t);
+  await openProblem(page, 'sql-second-highest-salary');
+  await expect(clock).not.toHaveClass(/done/);
+  await expect(clock).toHaveText(/^0:0[0-2]$/);          // an unsolved problem starts from zero
+  await page.reload();
+  await openProblem(page, q.id);
+  await expect(clock).toHaveText(t);
+  await expect(clock).toHaveAttribute('title', 'Solved in ' + t);
+});
+
 test('SQL: every reference solution is accepted in the browser', async ({ page }) => {
   for (const q of Q.filter(q => q.type === 'sql')) {
     await openProblem(page, q.id);

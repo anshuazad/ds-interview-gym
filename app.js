@@ -181,8 +181,11 @@ function record(id, patch) {
   const before = st(id);
   const next = { ...(P[id] || {}), id, ...patch, t: Date.now() };
   if (before === 'solved' && patch.s && patch.s !== 'solved') next.s = 'solved';
+  // The clock stops on the first solve; the time it took is kept with the progress.
+  if (next.s === 'solved' && before !== 'solved' && cur?.id === id && !Number.isFinite(next.secs)) next.secs = Math.floor((Date.now() - t0) / 1000);
   P[id] = next;
   saveLocal();
+  tick();
   put(base + '/' + id, next);
   if ((next.s || '') !== before) {
     renderAll();
@@ -301,6 +304,7 @@ function open(id, draft, notes) {
   const q = Q.find(x => x.id === id);
   if (!q) { setView('list'); return; }
   cur = q; t0 = Date.now(); ltab = 'desc'; lastRun = 'They have not run it yet.';
+  tick();
   if (location.hash.slice(1) !== q.id) location.hash = q.id;
   renderLeft();
   renderRight(draft, notes);
@@ -396,10 +400,13 @@ function setResult(id, html) {
   $('console').classList.remove('min');
   if (ctab !== 'result') { ctab = 'result'; renderConsole(); } else $('con').innerHTML = html;
 }
+function mmss(s) { return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; }
 function tick() {
-  if (view !== 'ws') return;
-  const s = Math.floor((Date.now() - t0) / 1000);
-  $('clock').textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+  if (view !== 'ws' || !cur) return;
+  const c = $('clock'), done = st(cur.id) === 'solved', secs = P[cur.id]?.secs, known = Number.isFinite(secs);
+  c.classList.toggle('done', done);
+  c.textContent = done ? (known ? mmss(secs) : 'Solved') : mmss(Math.floor((Date.now() - t0) / 1000));
+  c.title = done ? (known ? 'Solved in ' + mmss(secs) : 'Solved before solve times were kept') : 'Time on this problem';
 }
 setInterval(tick, 1000);
 
