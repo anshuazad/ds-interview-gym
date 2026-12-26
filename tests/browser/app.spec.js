@@ -55,6 +55,18 @@ test('SQL: right, wrong and broken queries get the right verdicts', async ({ pag
   await expect(page.locator(`#tbody tr:has(a[href="#${q.id}"]) td.s.solved`)).toHaveCount(1);
 });
 
+test('SQL: the description lists the tables first, then the task, then an example with every row and the expected output', async ({ page }) => {
+  await openProblem(page, 'sql-never-ordered');
+  const lp = page.locator('#lp');
+  const order = await lp.evaluate(el => [...el.querySelectorAll('h3, .prompt')].map(e => e.tagName === 'H3' ? e.textContent : 'prompt'));
+  expect(order).toEqual(['Tables', 'prompt', 'Example']);
+  await expect(page.locator('#exin-users tbody tr')).toHaveCount(12);
+  await expect(page.locator('#exin-orders tbody tr')).toHaveCount(22);
+  await expect(page.locator('#exout tbody tr')).toHaveCount(2);              // users 11 and 12 never ordered
+  await expect(page.locator('#exout tbody')).toContainText('Kofi');
+  await expect(lp).toContainText('Rows may come in any order.');
+});
+
 test('SQL: every reference solution is accepted in the browser', async ({ page }) => {
   for (const q of Q.filter(q => q.type === 'sql')) {
     await openProblem(page, q.id);

@@ -316,8 +316,11 @@ function renderLeft() {
   $('ltabs').innerHTML = tabs.map(([k, n]) => `<button class="tab" type="button" role="tab" data-lt="${k}" aria-selected="${k === ltab}">${n}</button>`).join('');
   let h = '';
   if (ltab === 'desc') {
-    h = `<h1 class="qt">${num(q)}. ${esc(q.title)}</h1><div class="pills"><span class="pill ${DC[q.diff] || ''}">${esc(q.diff)}</span><span class="pill">${esc(TNAME[q.topic])}</span>${s ? `<span class="pill ${s === 'solved' ? 'ok' : 'tried'}">${label(q.id)}</span>` : ''}${q.gen ? '<span class="pill">Written by Claude</span>' : ''}</div><div class="prompt">${md(q.prompt)}</div>`;
-    if (q.type === 'sql') h += '<h3>Tables</h3>' + usedTables(q).map(t => `<p><code>${t[0]}</code> <span class="muted">${esc(t[2])}</span></p><div class="scroll"><table class="mini"><tr><th>Column</th><th>Type</th></tr>${(COLS[t[0]] || []).map(c => `<tr><td>${esc(c[0])}</td><td>${esc(c[1] || '')}</td></tr>`).join('')}</table></div>`).join('') + '<p class="muted">Preview the rows from the Tables tab in the console.</p>';
+    h = `<h1 class="qt">${num(q)}. ${esc(q.title)}</h1><div class="pills"><span class="pill ${DC[q.diff] || ''}">${esc(q.diff)}</span><span class="pill">${esc(TNAME[q.topic])}</span>${s ? `<span class="pill ${s === 'solved' ? 'ok' : 'tried'}">${label(q.id)}</span>` : ''}${q.gen ? '<span class="pill">Written by Claude</span>' : ''}</div>`;
+    if (q.type === 'sql') h += '<h3>Tables</h3>' + usedTables(q).map(t => `<p><code>${t[0]}</code> <span class="muted">${esc(t[2])}</span></p><div class="scroll"><table class="mini"><tr><th>Column</th><th>Type</th></tr>${(COLS[t[0]] || []).map(c => `<tr><td>${esc(c[0])}</td><td>${esc(c[1] || '')}</td></tr>`).join('')}</table></div>`).join('');
+    h += `<div class="prompt">${md(q.prompt)}</div>`;
+    if (q.type === 'sql') h += '<h3>Example</h3><p class="exl">Input</p>' + usedTables(q).map(t => `<p><code>${t[0]}</code> table</p><div class="exbox" id="exin-${t[0]}"><p class="muted">Loading…</p></div>`).join('') +
+      `<p class="exl">Output</p><div class="exbox" id="exout"><p class="muted">Loading…</p></div><p class="muted">${q.ord ? 'Rows must come in this order.' : 'Rows may come in any order.'} Your query is checked on these tables.</p>`;
     if (q.type === 'py') {
       const ex = q.tests.filter(t => t.call).slice(0, 2);
       if (ex.length) h += ex.map((t, i) => `<h3>Example ${i + 1}</h3><pre class="ex">Input: ${esc(t.call)}\nOutput: ${esc(t.exp)}</pre>`).join('');
@@ -335,6 +338,19 @@ function renderLeft() {
     if (q.type !== 'open' && (revealed.has(q.id) || s === 'solved')) h += refsHtml(q);
   }
   $('lp').innerHTML = h;
+  if (ltab === 'desc' && q.type === 'sql') fillExample(q);
+}
+// The example shows every row of the tables a problem uses and the reference query's output on them.
+const exCache = new Map();
+const exRun = code => {
+  if (!exCache.has(code)) exCache.set(code, runSql(code).catch(e => { exCache.delete(code); throw e; }));
+  return exCache.get(code);
+};
+function fillExample(q) {
+  const put = (id, h) => { const el = document.getElementById(id); if (el && cur === q) el.innerHTML = h; };
+  const bad = e => `<p class="muted">Could not load the example: ${esc(e.message || e)}</p>`;
+  for (const [t] of usedTables(q)) exRun(`SELECT * FROM ${t}`).then(r => put('exin-' + t, tbl(r)), e => put('exin-' + t, bad(e)));
+  exRun(q.sol).then(r => put('exout', tbl(r)), e => put('exout', bad(e)));
 }
 function renderRight(draft, notes) {
   const q = cur, rec = P[q.id] || {}, code = isCode(q);

@@ -77,6 +77,11 @@ nav.top{flex:none;display:flex;align-items:center;gap:6px;padding:6px 12px;backg
 table.mini{border-collapse:collapse;font-size:12.5px;margin:4px 0 16px;font-family:"JetBrains Mono",monospace}
 table.mini th,table.mini td{border:1px solid var(--line);padding:3px 10px;text-align:left}
 table.mini th{font-weight:500;color:var(--mute)}
+.exl{font-weight:600;margin:14px 0 4px}
+.exbox{max-height:300px;overflow:auto;border:1px solid var(--line);border-radius:4px;padding:0 10px;margin:4px 0 12px}
+.exbox .scroll{overflow:visible}
+.exbox thead th{position:sticky;top:0;background:var(--pane)}
+.exbox>.muted{margin:8px 0}
 pre.ex{background:var(--pane2);border-left:2px solid var(--line);padding:10px 12px;border-radius:4px;margin:6px 0 14px;white-space:pre-wrap}
 pre.code{background:var(--pane2);padding:12px;border-radius:8px;margin:6px 0 12px}
 .phead{flex:none;display:flex;align-items:center;gap:8px;padding:2px 6px 2px 14px;background:var(--pane2);border-bottom:1px solid var(--line);font-size:13.5px;min-height:44px}
