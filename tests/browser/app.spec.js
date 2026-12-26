@@ -67,6 +67,23 @@ test('SQL: the description lists the tables first, then the task, then an exampl
   await expect(lp).toContainText('Rows may come in any order.');
 });
 
+test('the description keeps its scroll position while you type and run', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });  // tall enough that a half-loaded pane would fit
+  await openProblem(page, 'sql-second-highest-salary');
+  await expect(page.locator('#exout tbody tr').first()).toBeVisible();
+  const lp = page.locator('#lp'), top = () => lp.evaluate(el => el.scrollTop);
+  await lp.evaluate(el => { el.scrollTop = el.scrollHeight; });
+  const y = await top();
+  expect(y).toBeGreaterThan(100);
+  await page.locator('.CodeMirror-code').click();
+  await page.keyboard.type('SELECT 1');
+  await page.waitForTimeout(2000);                     // past the draft-save delay
+  expect(await top()).toBe(y);
+  await page.locator('#runb').click();                 // the first run marks it Attempted and redraws the pane
+  await expect(page.locator('#con table')).toBeVisible();
+  expect(await top()).toBe(y);
+});
+
 test('SQL: every reference solution is accepted in the browser', async ({ page }) => {
   for (const q of Q.filter(q => q.type === 'sql')) {
     await openProblem(page, q.id);

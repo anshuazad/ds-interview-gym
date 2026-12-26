@@ -184,7 +184,7 @@ function record(id, patch) {
   P[id] = next;
   saveLocal();
   put(base + '/' + id, next);
-  if (next.s !== before) {
+  if ((next.s || '') !== before) {
     renderAll();
     if (cur?.id === id && view === 'ws' && ltab !== 'hints') { const y = $('lp').scrollTop; renderLeft(); $('lp').scrollTop = y; }
   }
@@ -319,8 +319,8 @@ function renderLeft() {
     h = `<h1 class="qt">${num(q)}. ${esc(q.title)}</h1><div class="pills"><span class="pill ${DC[q.diff] || ''}">${esc(q.diff)}</span><span class="pill">${esc(TNAME[q.topic])}</span>${s ? `<span class="pill ${s === 'solved' ? 'ok' : 'tried'}">${label(q.id)}</span>` : ''}${q.gen ? '<span class="pill">Written by Claude</span>' : ''}</div>`;
     if (q.type === 'sql') h += '<h3>Tables</h3>' + usedTables(q).map(t => `<p><code>${t[0]}</code> <span class="muted">${esc(t[2])}</span></p><div class="scroll"><table class="mini"><tr><th>Column</th><th>Type</th></tr>${(COLS[t[0]] || []).map(c => `<tr><td>${esc(c[0])}</td><td>${esc(c[1] || '')}</td></tr>`).join('')}</table></div>`).join('');
     h += `<div class="prompt">${md(q.prompt)}</div>`;
-    if (q.type === 'sql') h += '<h3>Example</h3><p class="exl">Input</p>' + usedTables(q).map(t => `<p><code>${t[0]}</code> table</p><div class="exbox" id="exin-${t[0]}"><p class="muted">Loading…</p></div>`).join('') +
-      `<p class="exl">Output</p><div class="exbox" id="exout"><p class="muted">Loading…</p></div><p class="muted">${q.ord ? 'Rows must come in this order.' : 'Rows may come in any order.'} Your query is checked on these tables.</p>`;
+    if (q.type === 'sql') h += '<h3>Example</h3><p class="exl">Input</p>' + usedTables(q).map(t => `<p><code>${t[0]}</code> table</p><div class="exbox" id="exin-${t[0]}">${exHtml(`SELECT * FROM ${t[0]}`)}</div>`).join('') +
+      `<p class="exl">Output</p><div class="exbox" id="exout">${exHtml(q.sol)}</div><p class="muted">${q.ord ? 'Rows must come in this order.' : 'Rows may come in any order.'} Your query is checked on these tables.</p>`;
     if (q.type === 'py') {
       const ex = q.tests.filter(t => t.call).slice(0, 2);
       if (ex.length) h += ex.map((t, i) => `<h3>Example ${i + 1}</h3><pre class="ex">Input: ${esc(t.call)}\nOutput: ${esc(t.exp)}</pre>`).join('');
@@ -341,16 +341,18 @@ function renderLeft() {
   if (ltab === 'desc' && q.type === 'sql') fillExample(q);
 }
 // The example shows every row of the tables a problem uses and the reference query's output on them.
-const exCache = new Map();
+// Results already loaded are drawn at once, so redrawing the pane keeps its height and scroll position.
+const exCache = new Map(), exDone = new Map();
 const exRun = code => {
-  if (!exCache.has(code)) exCache.set(code, runSql(code).catch(e => { exCache.delete(code); throw e; }));
+  if (!exCache.has(code)) exCache.set(code, runSql(code).then(r => { exDone.set(code, r); return r; }, e => { exCache.delete(code); throw e; }));
   return exCache.get(code);
 };
+const exHtml = code => exDone.has(code) ? tbl(exDone.get(code)) : '<p class="muted">Loading…</p>';
 function fillExample(q) {
   const put = (id, h) => { const el = document.getElementById(id); if (el && cur === q) el.innerHTML = h; };
   const bad = e => `<p class="muted">Could not load the example: ${esc(e.message || e)}</p>`;
-  for (const [t] of usedTables(q)) exRun(`SELECT * FROM ${t}`).then(r => put('exin-' + t, tbl(r)), e => put('exin-' + t, bad(e)));
-  exRun(q.sol).then(r => put('exout', tbl(r)), e => put('exout', bad(e)));
+  for (const [t] of usedTables(q)) if (!exDone.has(`SELECT * FROM ${t}`)) exRun(`SELECT * FROM ${t}`).then(r => put('exin-' + t, tbl(r)), e => put('exin-' + t, bad(e)));
+  if (!exDone.has(q.sol)) exRun(q.sol).then(r => put('exout', tbl(r)), e => put('exout', bad(e)));
 }
 function renderRight(draft, notes) {
   const q = cur, rec = P[q.id] || {}, code = isCode(q);
