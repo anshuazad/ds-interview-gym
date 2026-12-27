@@ -161,7 +161,17 @@ INSERT INTO mt_payments VALUES
 (21,422,'2024-04-11',10.99,'success'),(22,423,'2024-04-19',10.99,'failed'),(23,423,'2024-04-21',10.99,'failed'),
 (24,424,'2024-04-27',10.99,'success'),(25,424,'2024-05-27',10.99,'success'),(26,425,'2024-05-05',10.99,'failed'),
 (27,425,'2024-05-07',10.99,'success'),(28,425,'2024-06-07',10.99,'success'),(29,428,'2024-05-31',10.99,'success'),
-(30,429,'2024-06-14',10.99,'success');`;
+(30,429,'2024-06-14',10.99,'success');
+CREATE TABLE fx_rates(currency TEXT, usd_rate REAL, effective_from TEXT);
+INSERT INTO fx_rates VALUES
+('EUR',1.12,'2024-02-01'),('GBP',1.25,'2024-01-20'),('INR',0.012,'2024-01-01'),('EUR',1.10,'2024-01-01'),
+('GBP',1.27,'2024-01-01'),('INR',0.0121,'2024-01-25'),('EUR',1.08,'2024-01-15');
+CREATE TABLE fx_sales(sale_id INTEGER PRIMARY KEY, sale_date TEXT, amount REAL, currency TEXT);
+INSERT INTO fx_sales VALUES
+(1,'2024-01-10',100,'EUR'),(2,'2024-01-10',50,'USD'),(3,'2024-01-10',2000,'INR'),(4,'2024-01-15',200,'EUR'),
+(5,'2024-01-15',80,'GBP'),(6,'2024-01-20',40,'GBP'),(7,'2024-01-20',120,'EUR'),(8,'2024-01-25',5000,'INR'),
+(9,'2024-01-31',75,'EUR'),(10,'2024-01-31',30.5,'USD'),(11,'2024-02-01',75,'EUR'),(12,'2024-02-03',999,'INR'),
+(13,'2024-02-03',60,'GBP');`;
 
 const TABLES = [
   ['users', 'user_id, name, country, signup_date, channel', '12 users; channel is organic, paid or referral'],
@@ -180,7 +190,9 @@ const TABLES = [
   ['cp_posts', 'post_id, user_id, posted_at, post_type', 'photo posts, logged under the creator; posted_at is YYYY-MM-DD HH:MM:SS; post_type is solo or collab'],
   ['cp_coauthors', 'post_id, user_id, status', 'invitations to co-author a collab post; status is accepted, declined or pending; the creator is not listed'],
   ['mt_trials', 'user_id, arm, trial_start', 'free-trial length experiment (case study); arm is 7_day or 30_day'],
-  ['mt_payments', 'payment_id, user_id, paid_on, amount, status', 'subscription payment attempts for mt_trials users; status is success or failed; data run to 2024-06-30']
+  ['mt_payments', 'payment_id, user_id, paid_on, amount, status', 'subscription payment attempts for mt_trials users; status is success or failed; data run to 2024-06-30'],
+  ['fx_rates', 'currency, usd_rate, effective_from', 'one row per rate change; usd_rate is US dollars per unit of currency'],
+  ['fx_sales', 'sale_id, sale_date, amount, currency', 'sales in their own currency; USD sales have no fx_rates row']
 ];
 const SCHEMA_TEXT = TABLES.map(t => `${t[0]}(${t[1]}) -- ${t[2]}`).join('\n') + '\nDates are TEXT in YYYY-MM-DD format.';
 
@@ -669,6 +681,14 @@ GROUP BY m.emp_id;`},
 SELECT ROUND(c, 2) AS control_rpu, ROUND(t, 2) AS treatment_rpu,
        ROUND(100.0 * (t - c) / c, 2) AS lift_pct
 FROM v;`},
+{topic:'sql', type:'sql', id:'sql-fx-daily-usd', title:'Daily sales in US dollars at the rate in effect', diff:'Medium', prompt:'An online marketplace records each sale in the buyer\'s currency in `fx_sales`. Exchange rates live in `fx_rates`: whenever a currency\'s rate changes, a new row is added with the date it takes effect, and that rate applies from `effective_from` (inclusive) until the currency\'s next row. `usd_rate` is the number of US dollars per one unit of the currency. Sales already in `USD` have no rows in `fx_rates`.\n\nFor each `sale_date`, return the total sales converted to US dollars, each sale at the rate in effect on its own date, rounded to 2 decimal places.\n\nColumns: `sale_date`, `total_usd`. Order by `sale_date`.', hint:'For each sale, the rate you want is the one with the latest effective_from that is on or before the sale date; and remember the sales that need no conversion at all.', ord:true, sol:`SELECT s.sale_date,
+       ROUND(SUM(s.amount * CASE WHEN s.currency = 'USD' THEN 1 ELSE (
+         SELECT r.usd_rate FROM fx_rates r
+         WHERE r.currency = s.currency AND r.effective_from <= s.sale_date
+         ORDER BY r.effective_from DESC LIMIT 1) END), 2) AS total_usd
+FROM fx_sales s
+GROUP BY s.sale_date
+ORDER BY s.sale_date;`, note:'Common slips: joining on `effective_from <= sale_date` without keeping only the latest matching rate, which counts a sale once per earlier rate; using `<` and missing a rate that starts on the sale date; an inner join that drops the USD sales. Another way is to give each rate an end date with `LEAD(effective_from) OVER (PARTITION BY currency ORDER BY effective_from)` and join on the date range.'},
 // ---------- Python ----------
 {topic:'python', type:'py', id:'py-moving-average', title:'Moving average', diff:'Easy',
  prompt:'Write `moving_average(nums, k)` that returns a list with the average of every window of `k` consecutive numbers.\n\nReturn an empty list when `k` is larger than the list. Aim for O(n) time.',
